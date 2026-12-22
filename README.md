@@ -17,6 +17,8 @@ composer run dev     # start on http://localhost:8000
 
 The first setup can take a few minutes.
 
+The app itself is in Dutch.
+
 ## Check it
 
 ```sh

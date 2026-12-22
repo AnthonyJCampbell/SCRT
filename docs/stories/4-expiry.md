@@ -4,16 +4,18 @@
 
 **Status:** planned · **Version:** v0.2.0
 
-## Done when
+## Acceptance criteria
 
-- [ ] I can choose 1 hour, 24 hours, 7 days or 30 days. The default is 24 hours.
-- [ ] The server refuses any other value, whatever the browser sends.
-- [ ] An expired secret is never handed over, and is deleted.
-- [ ] Expired secrets that nobody opens are also deleted, automatically.
+- [ ] **4.1** I can choose 1 hour, 1 day, 7 days, 30 days or **Nooit** (never). Without a choice it is 1 day. *(browser)*
+- [ ] **4.2** The server refuses any other value and stores nothing. *(server)*
+- [ ] **4.3** With the link, I see until when it works, or that it doesn't expire. *(browser)*
+- [ ] **4.4** Up to that moment the link works. From that moment the server refuses it, with the same answer as for a used link, and deletes the secret. *(server)*
+- [ ] **4.5** An expired secret that nobody opens is deleted within an hour. *(server)*
+- [ ] **4.6** A link that never expires keeps working until its last view, and is then deleted like any other. *(server)*
 
 ## Our thinking
 
-There is no "never" option. A password that stays available forever is exactly what this story is meant to prevent.
+**Nooit** removes the time limit, not the deletion: the secret still disappears after its last view. Only a link that nobody ever opens stays in the database, locked. That is why it is a deliberate choice and 1 day is the default.
 
 ## What happened
 

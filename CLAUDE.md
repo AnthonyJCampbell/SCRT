@@ -9,7 +9,7 @@ The main chat is the project manager (PM). It follows the `build-story` skill, d
 1. The secret and its key never reach the server. Not in a request, a log or an error message.
 2. The server enforces every limit. What the browser checks is only a convenience.
 3. No page contacts another website, and the Content Security Policy is never loosened.
-4. Loading a page never uses up a secret. Only the click on "Show secret" does.
+4. Loading a page never uses up a secret. Only the click on **Toon geheim** (show secret) does.
 
 ## Stop and ask the user before
 
@@ -27,11 +27,21 @@ The main chat is the project manager (PM). It follows the `build-story` skill, d
 
 ## Code
 
-- Write for a reader who knows JavaScript but not PHP or Laravel. Prefer the plain solution over the clever one.
-- Comments say why, or explain a Laravel habit that a newcomer would trip over. They don't repeat the code.
+- Prefer the plain solution over the clever one. Code should be easy to follow on a first read.
+- Comments say why, or explain what isn't obvious from the code. They don't repeat it.
 - HTML: use the element that fits (`main`, `button`, `label`). Add a `div` only when the layout needs it.
 - Styling: Tailwind classes, with the colours defined in `resources/css/app.css`. When a piece of markup appears twice, make it a Blade component.
-- Test names are sentences that someone who can't code understands.
+- Test names are plain sentences. A test that proves an acceptance criterion starts with its number, such as `1.8 refuses a secret that is too large`.
+- The app speaks Dutch. Write text in the code as English inside `__('...')` and put the Dutch in `lang/nl.json`.
+
+## Branches, commits and pull requests
+
+- A branch is named `type/what-it-does`, in lowercase with hyphens:
+  - `story/1-create-a-link`: a story, named after its page in `docs/stories/`. Stories that share a branch: `story/2-3-view-and-delete`.
+  - `fix/`, `docs/` or `chore/` for a repair, documents only, or tooling, such as `fix/copy-button-in-firefox`.
+- A commit does one thing. Its title says what changed, its body says why, unless the title already makes that clear.
+- A pull request's title is short, professional and says what was done, starting with a verb: `Split pipeline checks into separate jobs`, or for a story `Story 1: Create encrypted share links`.
+- That title, with the number in front, and the first section become the merge message on `main`, so they must make sense on their own.
 
 ## Writing for the user
 

@@ -46,6 +46,12 @@ What we chose, why, and what it costs. Newest last.
 - **Why:** we first planned at most three findings per reviewer, to keep reviews readable. That could hide a real problem, so only minor remarks are limited.
 - **Cost:** a review can take longer to read when a lot is wrong. That is when it should.
 
+## 9. Dutch, with English one step away
+
+- **Why:** the people who will use it are Dutch. English may follow.
+- **How:** the code contains the English text and `lang/nl.json` the Dutch, which is Laravel's own way. A test fails when a Dutch text is missing.
+- **Cost:** the Dutch text is one file away from where it is used.
+
 ## What SCRT can't protect against
 
 - Someone else who gets the full link and opens it first. The recipient does notice, because the link no longer works.
