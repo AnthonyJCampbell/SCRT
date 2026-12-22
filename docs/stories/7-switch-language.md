@@ -2,7 +2,7 @@
 
 > As a user, I want to use SCRT in Dutch or English, so that I can also share secrets with people who don't speak Dutch.
 
-**Status:** done · **Version:** v1.2.0
+**Status:** done · **Version:** v1.1.0
 
 ## Acceptance criteria
 
@@ -28,3 +28,4 @@ The first button names, **Nederlands** and **English**, failed the accessibility
 Review found that switching at the wrong moment could cost something: a view while a secret was being fetched, or the text just typed. The switch is now hidden at those moments. It also found that the maintenance page ignored the language.
 
 Trying the app by hand showed that you only learned about the limit of 5,000 characters after going over it. A counter below the text field (7.8) now shows it while you type.
+- **Found by hand:** in a very narrow window the buttons overlapped the word mark. They now stand next to it.

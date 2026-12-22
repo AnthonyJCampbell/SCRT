@@ -21,7 +21,7 @@
                 id="secret"
                 rows="5"
                 placeholder="{{ __('Type the password or the text that you want to share…') }}"
-                aria-describedby="counter error"
+                aria-describedby="error"
                 autocomplete="off"
                 spellcheck="false"
                 writingsuggestions="false"

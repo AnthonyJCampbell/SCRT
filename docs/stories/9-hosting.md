@@ -2,7 +2,7 @@
 
 > As the owner of SCRT, I want a demo on the internet, so that someone can try it without installing anything.
 
-**Status:** next, being prepared · **Version:** v1.1.0
+**Status:** next, being prepared · **Version:** v1.2.0
 
 ## Acceptance criteria
 

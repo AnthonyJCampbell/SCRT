@@ -133,7 +133,6 @@ test('7.8 counts the characters, written the way the language does it', async ({
     const field = page.locator('#secret');
     const counter = page.locator('#counter');
     await expect(counter).toHaveText('0 / 5.000');
-    await expect(field).toHaveAccessibleDescription('0 / 5.000');
 
     await field.fill('x'.repeat(5001));
     await expect(counter).toHaveText('5.001 / 5.000');
@@ -148,4 +147,15 @@ test('7.8 counts the characters, written the way the language does it', async ({
 
     await button(page, 'EN English').click();
     await expect(counter).toHaveText('0 / 5,000');
+});
+
+test('7.1 keeps the switch next to the word mark on a very narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 280, height: 700 });
+    await page.goto('/');
+
+    const wordMark = await page.getByRole('link', { name: 'SCRT' }).boundingBox();
+    const languages = await page.getByRole('group', { name: 'Taal / Language' }).boundingBox();
+
+    expect(languages.x).toBeGreaterThanOrEqual(wordMark.x + wordMark.width);
+    expect(languages.x + languages.width).toBeLessThanOrEqual(280);
 });

@@ -6,7 +6,7 @@
     id="languages"
     role="group"
     aria-label="Taal / Language"
-    class="absolute inset-y-0 right-0 flex items-center text-[0.9375rem] [body:has(#result:not([hidden]),button[aria-disabled=true],#secret:not(:placeholder-shown))_&]:hidden"
+    class="flex items-center md:absolute md:inset-y-0 md:right-0 text-[0.9375rem] [body:has(#result:not([hidden]),button[aria-disabled=true],#secret:not(:placeholder-shown))_&]:hidden"
 >
     @foreach (['nl' => 'Nederlands', 'en' => 'English'] as $language => $name)
         <button

@@ -9,7 +9,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-dvh bg-page px-3 pt-7 pb-11 text-ink antialiased md:px-6 md:pt-12 md:pb-18">
-        <header class="relative mx-auto mb-6 max-w-170 text-center md:mb-8">
+        <header class="relative mx-auto mb-6 flex min-h-11 max-w-170 items-center justify-between md:mb-8 md:justify-center">
             <x-word-mark />
             <x-language-switch />
         </header>
