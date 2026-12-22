@@ -1,0 +1,19 @@
+import { resolve } from 'node:path';
+import { defineConfig, devices } from '@playwright/test';
+
+const baseURL = 'http://localhost:8123';
+
+export default defineConfig({
+    testDir: 'tests/Browser',
+    forbidOnly: Boolean(process.env.CI),
+    reporter: 'list',
+    use: { baseURL, trace: 'retain-on-failure' },
+    projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+
+    // Starts the app on its own port with its own database, so tests never touch your local data.
+    webServer: {
+        command: 'php artisan migrate:fresh --force && php artisan serve --port=8123 --no-reload',
+        url: baseURL,
+        env: { DB_DATABASE: resolve('database/browser-tests.sqlite') },
+    },
+});
