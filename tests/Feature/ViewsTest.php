@@ -74,7 +74,7 @@ it('5.5 gives the secret to exactly three of five people who press at the same m
         $left = collect($answers)
             ->filter(fn (string $answer) => str_starts_with($answer, '200'))
             ->map(fn (string $answer) => json_decode(substr($answer, 4), true)['views_left']);
-        expect($left->all())->toEqualCanonicalizing([0, 1, 2]);
+        expect($left->values()->all())->toEqualCanonicalizing([0, 1, 2]);
     });
 });
 

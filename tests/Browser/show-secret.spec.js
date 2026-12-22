@@ -4,13 +4,13 @@ import { test as testAllowingConsoleErrors } from '@playwright/test';
 import { expect, expectAccessible, tabTo, test } from './support.js';
 
 const INCOMPLETE = 'Deze link is niet compleet. Kopieer de hele link en open hem opnieuw.';
-const UNAVAILABLE = 'Dit geheim is niet meer beschikbaar. Het is al bekeken of de link klopt niet.';
+const UNAVAILABLE = 'Dit geheim is niet meer beschikbaar. Het is al bekeken of verlopen.';
 const FAILED = 'Het ophalen van het geheim is niet gelukt. Probeer het opnieuw.';
 const DAMAGED =
     'Dit geheim kan niet worden geopend, omdat de link beschadigd is. Vraag de afzender om een nieuwe link.';
 const TOO_OLD = 'Je browser is te oud voor SCRT. Werk hem bij of gebruik een andere browser.';
 const WIPED =
-    'Het geheim is van deze pagina gewist. Heb je het niet bewaard? Vraag de afzender om een nieuwe link.';
+    'Het geheim is van deze pagina gewist. Open de link opnieuw of vraag de afzender om een nieuwe.';
 
 // The server only accepts requests that a browser marks as coming from our own page.
 const FROM_OUR_PAGE = { 'Sec-Fetch-Site': 'same-origin' };
@@ -535,7 +535,12 @@ test.describe('without JavaScript', () => {
     }) => {
         const created = await page.request.post('/secrets', {
             headers: FROM_OUR_PAGE,
-            data: { ciphertext: 'A'.repeat(20024), iv: 'A'.repeat(16) },
+            data: {
+                ciphertext: 'A'.repeat(20024),
+                iv: 'A'.repeat(16),
+                expires_in: '1d',
+                views: 1,
+            },
         });
         const { id } = await created.json();
         await page.goto(`/s/${id}`);
