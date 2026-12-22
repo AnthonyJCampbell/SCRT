@@ -14,7 +14,9 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 | 13:00 | 13:30 | Story 1, built by the agents on their own during the lunch break |
 | 13:30 | 14:33 | Testing and merging story 1, then stories 2 and 3 |
 | 14:33 | 15:02 | Stories 4 and 5, and designs for the visual polish |
-| 15:02 | | Visual polish, readme and release |
+| 15:02 | 15:40 | Visual polish, readme and release of v1.0.0 |
+
+**In total for v1.0.0:** 1.5 hours before the lunch break and 2 hours and 10 minutes after it. In between, the agents built story 1 on their own in half an hour.
 
 ### Person and agents
 
@@ -28,6 +30,7 @@ Measured from the timestamps in the session log, in minutes.
 | Story 1: testing by hand, questions, merging | 1 | 7 |
 | Stories 2 and 3 | 49 | 2 |
 | Stories 4 and 5 | 20 | 8 |
+| Design, readme and release, until 15:31 | 30 | 0 |
 
 - **Agents working** is the time in which at least one agent was busy. It includes running the tests on a laptop and waiting for GitHub. Agents that work at the same time count once.
 - **Only the person** is the time in which no agent was busy. It is not all the work of the person: from stories 2 and 3 on, testing by hand, reading reviews and deciding happened while the agents went on.
@@ -83,3 +86,5 @@ Measured from the timestamps in the session log, in minutes.
 - **Designs first:** three directions were compared before any code was written, and the choice became a mix of all three.
 - **Found by hand:** after a refresh, a page offered a button that could no longer work, and a new link appeared below the form instead of replacing it. Both came from trying it, not from a test.
 - **Side by side:** while the design was being built and tested, the hosting files and the switch between Dutch and English were prepared in separate copies. They follow after v1.0.0.
+- **Fewer limits, not more:** the maximum of 10 views went after trying it by hand, together with the list to pick from.
+- **Findings next to the code:** what reviewers and the manual tests found is now shown on the lines it is about, also in the earlier pull requests.

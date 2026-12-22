@@ -10,8 +10,8 @@
 | [Story 3: delete after viewing](stories/3-delete-after-viewing.md) | v0.1.0 | Done |
 | [Story 4: choose when a link expires](stories/4-expiry.md) | v0.3.0 | Done |
 | [Story 5: choose how often a link works](stories/5-number-of-views.md) | v0.3.0 | Done |
-| [Story 8: visual polish](stories/8-visual-polish.md) | v1.0.0 | In progress |
-| [Story 10: readme and release](stories/10-readme-and-release.md) | v1.0.0 | In progress |
+| [Story 8: visual polish](stories/8-visual-polish.md) | v1.0.0 | Done |
+| [Story 10: readme and release](stories/10-readme-and-release.md) | v1.0.0 | Done |
 
 Stories 1 to 3 are required; 4 and 5 are optional in the assignment. Everything required shipped first. Stories 2 and 3 shared a pull request because showing and deleting are the same step on the server; 4 and 5 because they change the same form and the same check.
 
