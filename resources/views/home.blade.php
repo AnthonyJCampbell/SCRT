@@ -21,11 +21,13 @@
                 id="secret"
                 rows="5"
                 placeholder="{{ __('Type the password or the text that you want to share…') }}"
-                aria-describedby="error"
+                aria-describedby="counter error"
                 autocomplete="off"
                 spellcheck="false"
                 writingsuggestions="false"
             ></textarea>
+            {{-- Filled by the script. No live region, so that a screen reader doesn't read every keystroke. --}}
+            <p id="counter" class="mt-1 text-right text-sm text-muted data-over:text-danger"></p>
 
             <div class="mt-6 mb-8 grid gap-6 md:grid-cols-[1fr_auto]">
                 <fieldset>

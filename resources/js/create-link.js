@@ -8,6 +8,7 @@ export function startCreateLink() {
     const create = document.getElementById('create-link');
     const form = create.querySelector('form');
     const secretField = document.getElementById('secret');
+    const counter = document.getElementById('counter');
     const viewsField = document.getElementById('views');
     const createButton = document.getElementById('create');
     const error = document.getElementById('error');
@@ -16,6 +17,9 @@ export function startCreateLink() {
     const linkText = document.getElementById('link');
     const limits = document.getElementById('limits');
     const status = document.getElementById('status');
+
+    countCharacters();
+    secretField.addEventListener('input', countCharacters);
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -51,6 +55,7 @@ export function startCreateLink() {
             linkText.textContent = link;
             limits.textContent = `${expiry} ${limits.dataset.views.replace(':count', views)}`;
             form.reset();
+            countCharacters();
             create.hidden = true;
             result.hidden = false;
             // Moving the focus tells a screen reader that the link is there.
@@ -81,6 +86,14 @@ export function startCreateLink() {
         status.textContent = '';
         result.hidden = true;
         create.hidden = false;
+    }
+
+    // Counts the way the limit does. More can be typed, so that nothing gets cut off.
+    function countCharacters() {
+        const { length } = secretField.value;
+        const write = (number) => number.toLocaleString(document.documentElement.lang);
+        counter.textContent = `${write(length)} / ${write(MAX_LENGTH)}`;
+        counter.toggleAttribute('data-over', length > MAX_LENGTH);
     }
 
     function refuse(field, message) {

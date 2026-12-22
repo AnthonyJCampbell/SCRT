@@ -127,3 +127,25 @@ test('7.7 has no switch while a link is being made or a secret fetched', async (
     release();
     await expect(page.locator('#secret-text')).toHaveText('hunter2');
 });
+
+test('7.8 counts the characters, written the way the language does it', async ({ page }) => {
+    await page.goto('/');
+    const field = page.locator('#secret');
+    const counter = page.locator('#counter');
+    await expect(counter).toHaveText('0 / 5.000');
+    await expect(field).toHaveAccessibleDescription('0 / 5.000');
+
+    await field.fill('x'.repeat(5001));
+    await expect(counter).toHaveText('5.001 / 5.000');
+    await expect(counter).toHaveCSS('color', 'rgb(255, 161, 152)');
+    await expect(field).toHaveValue('x'.repeat(5001));
+
+    await field.fill('hunter2');
+    await expect(counter).toHaveText('7 / 5.000');
+    await page.getByRole('button', { name: 'Deellink aanmaken' }).click();
+    await page.getByRole('button', { name: 'Nieuw secret' }).click();
+    await expect(counter).toHaveText('0 / 5.000');
+
+    await button(page, 'EN English').click();
+    await expect(counter).toHaveText('0 / 5,000');
+});
