@@ -33,7 +33,7 @@ Then judge every finding yourself: **fix**, **reject** with a reason, or **ask t
 
 ## 3. Hand over
 
-1. Update the story page (tick the items, fill in "What happened"), the roadmap and the build log. Add a decision if one was made.
+1. Update the readme: what works now, and any changed command. Try each command it gives. Then update the story page (tick the items, fill in "What happened"), the roadmap and the build log. Add a decision if one was made.
 2. Give the user this, in at most ten lines, and then stop:
 
    > **What it does:** one or two sentences

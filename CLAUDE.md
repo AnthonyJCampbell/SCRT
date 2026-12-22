@@ -37,5 +37,6 @@ The main chat is the project manager (PM). It follows the `build-story` skill, d
 
 - Plain language and short. Say what something means for the user, not how it works inside.
 - Never report something as working that you didn't run.
+- Every pull request brings `README.md` up to date. It describes what works now, not what is planned, and stays short enough to read in two minutes. Details belong in `docs/`.
 
 This repository is public. Keep the client's assignment, company names and personal details out of it.

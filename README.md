@@ -2,7 +2,9 @@
 
 Share a password through a link that works once.
 
-Your browser encrypts the secret before sending it. The server stores only the encrypted version and never receives the key, which travels inside the link.
+Your browser locks the secret before it leaves your computer. The server only keeps the locked version, and the key travels inside the link, so whoever runs the server can't read your secret.
+
+> **Where we are:** the foundation is in place, but you can't share a secret yet. That comes next, in stories 1 to 3. See the [roadmap](docs/roadmap.md).
 
 ## Run it
 
@@ -13,19 +15,20 @@ composer run setup   # install everything, create the database, build the page
 composer run dev     # start on http://localhost:8000
 ```
 
+The first setup can take a few minutes.
+
 ## Check it
 
 ```sh
-composer run check   # style, common mistakes and all three test suites
+npx playwright install chromium   # once, for the browser tests
+composer run check                # code style, common mistakes and all tests
 ```
 
-The browser tests need a browser once: `npx playwright install chromium`.
-
-| Tests | What they prove |
+| Tests | What they are for |
 |---|---|
-| `tests/Feature` | The server stores, hands out and deletes correctly |
-| `tests/Encryption` | Encrypting and decrypting works, and fails when it should |
-| `tests/Browser` | The whole journey works in a real browser, is accessible and contacts no other website |
+| `tests/Feature` | The server: pages, security headers, what the database stores |
+| `tests/Encryption` | Locking and unlocking a secret (starts with story 1) |
+| `tests/Browser` | What a visitor sees, whether everyone can use it, and that no other website is contacted |
 
 ## Read more
 
