@@ -93,3 +93,4 @@ Measured from the timestamps in the session log, in minutes.
 
 - **Switching language:** the review found that switching while a secret was being fetched would have used up the only view. The buttons now disappear at such moments.
 - **Counter:** the page shows how many characters are used out of 5,000. This came from trying the app by hand.
+- **Went wrong:** the language switch and the hosting were each green, but not together. The check of the hosted version expected a Dutch page without asking for one, and SCRT now answers in English then.
