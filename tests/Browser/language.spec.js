@@ -6,21 +6,21 @@ const pageLanguage = (page) => page.locator('html');
 
 test('7.1 switches the language with the keyboard and shows which one is on', async ({ page }) => {
     await page.goto('/');
-    await expect(button(page, 'Nederlands')).toHaveAttribute('aria-pressed', 'true');
-    await expect(button(page, 'English')).toHaveAttribute('aria-pressed', 'false');
-    await expect(button(page, 'English')).toHaveText('EN');
+    await expect(button(page, 'NL Nederlands')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button(page, 'EN English')).toHaveAttribute('aria-pressed', 'false');
+    await expect(button(page, 'EN English')).toHaveText('EN');
     await expectAccessible(page);
 
-    await tabTo(page, button(page, 'English'));
+    await tabTo(page, button(page, 'EN English'));
     await page.keyboard.press('Enter');
 
     await expect(pageLanguage(page)).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { name: 'Create a secret' })).toBeVisible();
-    await expect(button(page, 'English')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button(page, 'EN English')).toHaveAttribute('aria-pressed', 'true');
     await expectAccessible(page);
 
-    await button(page, 'Nederlands').click();
-    await expect(page.getByRole('heading', { name: 'Geheim aanmaken' })).toBeVisible();
+    await button(page, 'NL Nederlands').click();
+    await expect(page.getByRole('heading', { name: 'Secret aanmaken' })).toBeVisible();
 });
 
 test('7.3 keeps the key, sends nothing and uses no view when switching', async ({ page }) => {
@@ -31,7 +31,7 @@ test('7.3 keeps the key, sends nothing and uses no view when switching', async (
     const requests = [];
     page.on('request', (request) => requests.push(request));
 
-    await button(page, 'English').click();
+    await button(page, 'EN English').click();
 
     await expect(pageLanguage(page)).toHaveAttribute('lang', 'en');
     await expect(page).toHaveURL(link);
@@ -53,7 +53,7 @@ test('7.5 sets a cookie only when switching, and remembers the choice', async ({
     await expect(languages(page)).toBeVisible();
     expect(await context.cookies()).toEqual([]);
 
-    await button(page, 'English').click();
+    await button(page, 'EN English').click();
     await expect(pageLanguage(page)).toHaveAttribute('lang', 'en');
 
     const cookies = await context.cookies();
@@ -73,7 +73,7 @@ test('7.5 sets a cookie only when switching, and remembers the choice', async ({
 
 test('7.7 has no switch while a new link or a secret is on screen', async ({ page }) => {
     await page.goto('/');
-    await button(page, 'English').click();
+    await button(page, 'EN English').click();
     await page.getByLabel('Secret', { exact: true }).fill('hunter2');
     await expect(languages(page)).toBeVisible();
 

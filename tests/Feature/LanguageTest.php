@@ -7,7 +7,7 @@ use Illuminate\Testing\TestResponse;
 function expectLanguage(TestResponse $response, string $language): void
 {
     $response->assertSee('<html lang="'.$language.'">', escape: false)
-        ->assertSee($language === 'nl' ? 'Geheim aanmaken' : 'Create a secret')
+        ->assertSee($language === 'nl' ? 'Secret aanmaken' : 'Create a secret')
         ->assertSee('Taal / Language');
 }
 
@@ -93,7 +93,7 @@ it('7.2 has every page in both languages', function (Closure $url, int $status, 
     }
 })->with([
     'the start page' => [fn () => '/', 200, 'Create share link', 'Deellink aanmaken'],
-    'the page of a secret' => [fn () => '/s/'.storeSecret(), 200, '<title>View secret · SCRT', '<title>Geheim bekijken · SCRT'],
-    'a secret that is gone' => [fn () => '/s/'.str_repeat('a', 22), 404, '<title>Secret expired or not found · SCRT', '<title>Geheim verlopen of niet gevonden · SCRT'],
+    'the page of a secret' => [fn () => '/s/'.storeSecret(), 200, '<title>View secret · SCRT', '<title>Secret bekijken · SCRT'],
+    'a secret that is gone' => [fn () => '/s/'.str_repeat('a', 22), 404, '<title>Secret expired or not found · SCRT', '<title>Secret verlopen of niet gevonden · SCRT'],
     'a page that does not exist' => [fn () => '/does-not-exist', 404, 'Back to the start page', 'Terug naar de startpagina'],
 ]);
