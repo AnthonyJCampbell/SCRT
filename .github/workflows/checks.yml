@@ -126,7 +126,7 @@ jobs:
           --env APP_KEY="base64:$(openssl rand -base64 32)" --volume scrt:/data scrt
       - name: The start page and its stylesheet load
         run: |
-          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors --output page.html http://localhost:8080/
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors --header 'Accept-Language: nl' --output page.html http://localhost:8080/
           grep --quiet '<html lang="nl">' page.html
           stylesheet=$(grep --only-matching '/build/assets/[^"]*\.css' page.html | head --lines 1)
           test -n "$stylesheet"
