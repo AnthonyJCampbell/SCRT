@@ -7,7 +7,8 @@ export default defineConfig({
     testDir: 'tests/Browser',
     forbidOnly: Boolean(process.env.CI),
     reporter: 'list',
-    use: { baseURL, trace: 'retain-on-failure' },
+    // A missing button fails after 5 seconds instead of 30.
+    use: { baseURL, trace: 'retain-on-failure', actionTimeout: 5_000 },
     projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
 
     // Starts the app on its own port with its own database, so tests never touch your local data.
