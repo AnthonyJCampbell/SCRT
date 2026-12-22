@@ -4,12 +4,14 @@ import { test as testAllowingConsoleErrors } from '@playwright/test';
 import { expect, expectAccessible, test } from './support.js';
 
 const INCOMPLETE = 'Deze link is niet compleet. Kopieer de hele link en open hem opnieuw.';
-const UNAVAILABLE = 'Dit geheim is niet meer beschikbaar. Het is al bekeken of de link klopt niet.';
+const UNAVAILABLE =
+    'Dit geheim is niet meer beschikbaar. Het is al bekeken of de link klopt niet. Heb jij het niet bekeken? Vraag de afzender om een nieuwe link en een nieuw wachtwoord.';
 const FAILED = 'Het ophalen van het geheim is niet gelukt. Probeer het opnieuw.';
 const DAMAGED =
     'Dit geheim kan niet worden geopend, omdat de link beschadigd is. Vraag de afzender om een nieuwe link.';
 const TOO_OLD = 'Je browser is te oud voor SCRT. Werk hem bij of gebruik een andere browser.';
-const WIPED = 'Het geheim is van deze pagina gewist.';
+const WIPED =
+    'Het geheim is van deze pagina gewist. Heb je het niet bewaard? Vraag de afzender om een nieuwe link.';
 
 const showButton = (page) => page.getByRole('button', { name: 'Toon geheim' });
 const copyButton = (page) => page.getByRole('button', { name: 'Kopieer geheim' });
