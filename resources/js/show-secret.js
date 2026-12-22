@@ -12,6 +12,9 @@ export function startShowSecret() {
     const secretText = document.getElementById('secret-text');
     const status = document.getElementById('status');
 
+    let leaving; // Cancels the running request when the visitor leaves the page.
+
+    showButton.hidden = false;
     showButton.addEventListener('click', async () => {
         // Not the "disabled" property, because that takes the keyboard focus away from the button.
         if (showButton.ariaDisabled === 'true') return;
@@ -32,21 +35,25 @@ export function startShowSecret() {
         }
 
         setBusy(true);
+        leaving = new AbortController();
         let problem = 'failed';
         try {
             const response = await fetch(location.pathname, {
                 method: 'POST',
                 headers: { Accept: 'application/json' },
-                signal: AbortSignal.timeout(TIME_LIMIT),
+                signal: AbortSignal.any([leaving.signal, AbortSignal.timeout(TIME_LIMIT)]),
             });
             if (response.status === 404) problem = 'unavailable';
             if (!response.ok) throw new Error(`The server answered with status ${response.status}`);
             const locked = await response.json();
 
             problem = 'damaged'; // From here on, only a wrong key can be the cause.
-            show(await unlock(locked, key));
+            const secret = await unlock(locked, key);
+            leaving.signal.throwIfAborted();
+            show(secret);
         } catch {
-            error.textContent = error.dataset[problem];
+            // After leaving, the message for the return is the right one.
+            if (!leaving.signal.aborted) error.textContent = error.dataset[problem];
         } finally {
             setBusy(false);
         }
@@ -56,15 +63,20 @@ export function startShowSecret() {
 
     // Browsers keep a page in memory for the back button, and would keep the secret on it too.
     window.addEventListener('pagehide', () => {
-        if (result.hidden) return;
+        const waiting = showButton.ariaDisabled === 'true';
+        if (result.hidden && !waiting) return;
 
+        // The server may already have deleted the secret, so a cancelled request counts as wiped too.
+        leaving.abort();
         secretText.textContent = '';
         result.hidden = true;
         status.textContent = '';
+        // Only on return, because a screen reader doesn't announce a change on a page that isn't shown.
         window.addEventListener(
             'pageshow',
             () => {
                 error.textContent = error.dataset.wiped;
+                error.focus();
             },
             { once: true },
         );
@@ -76,7 +88,8 @@ export function startShowSecret() {
         showButton.hidden = true;
         // Moving the focus tells a screen reader that the secret is there, without reading it out loud.
         heading.focus();
-        // Takes the key out of the address bar and the browser history.
+        // Takes the key out of the address bar and away from the back button. The browser's own list of
+        // visited pages can still hold the full link, but that link no longer works.
         history.replaceState(null, '', location.pathname);
     }
 

@@ -4,8 +4,7 @@ import { test as testAllowingConsoleErrors } from '@playwright/test';
 import { expect, expectAccessible, test } from './support.js';
 
 const INCOMPLETE = 'Deze link is niet compleet. Kopieer de hele link en open hem opnieuw.';
-const UNAVAILABLE =
-    'Dit geheim is niet meer beschikbaar. Het is al bekeken of de link klopt niet. Heb jij het niet bekeken? Vraag de afzender om een nieuwe link en een nieuw wachtwoord.';
+const UNAVAILABLE = 'Dit geheim is niet meer beschikbaar. Het is al bekeken of de link klopt niet.';
 const FAILED = 'Het ophalen van het geheim is niet gelukt. Probeer het opnieuw.';
 const DAMAGED =
     'Dit geheim kan niet worden geopend, omdat de link beschadigd is. Vraag de afzender om een nieuwe link.';
@@ -416,6 +415,42 @@ test('2.8 wipes the secret when the page is left, and says so on return', async 
     expect(posts(requests)).toEqual([]);
 });
 
+test('2.8 moves the focus to the message on return', async ({ page }) => {
+    await openLink(page);
+    await showButton(page).click();
+    await expectSecret(page, 'hunter2');
+
+    await page.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    });
+
+    await expect(alert(page)).toBeFocused();
+});
+
+test('2.8 cancels the request when the page is left while waiting, and says so on return', async ({
+    page,
+}) => {
+    await openLink(page, 'wisdit123');
+    const cancelled = [];
+    page.on('requestfailed', (request) => cancelled.push(request.method()));
+    const answer = await holdAnswer(page);
+    await showButton(page).click();
+
+    await page.evaluate(() =>
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })),
+    );
+    answer((route) => route.continue());
+    await page.evaluate(() =>
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
+    );
+
+    await expect(alert(page)).toHaveText(WIPED);
+    await expect(secretText(page)).toBeHidden();
+    expect(await page.content()).not.toContain('wisdit123');
+    expect(cancelled).toEqual(['POST']);
+});
+
 test('2.8 still shows the secret after leaving the page before looking', async ({ page }) => {
     await openLink(page);
 
@@ -469,4 +504,20 @@ test('3.7 says on the start page how long the secret is stored', async ({ page }
     await expect(
         page.getByText('We bewaren de versleutelde versie tot het geheim is bekeken.'),
     ).toBeVisible();
+});
+
+test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('2.1 explains that JavaScript is needed and shows no button that does nothing', async ({
+        page,
+    }) => {
+        await page.goto('/s/any-id');
+
+        // Playwright's getByText skips everything inside <noscript>.
+        await expect(page.locator('noscript p')).toHaveText(
+            'Zet JavaScript aan om het geheim te bekijken.',
+        );
+        await expect(showButton(page)).toBeHidden();
+    });
 });
