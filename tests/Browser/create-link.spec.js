@@ -1,0 +1,260 @@
+import { test as testAllowingConsoleErrors } from '@playwright/test';
+import { expect, expectAccessible, test } from './support.js';
+
+const secretField = (page) => page.getByLabel('Geheim', { exact: true });
+const linkField = (page) => page.getByRole('textbox', { name: 'Link', exact: true });
+const makeButton = (page) => page.getByRole('button', { name: 'Maak link' });
+const copyButton = (page) => page.getByRole('button', { name: 'Kopieer link' });
+
+async function makeLink(page, secret) {
+    await secretField(page).fill(secret);
+    await makeButton(page).click();
+    await expect(linkField(page)).toHaveValue(/\/s\//);
+
+    return linkField(page).inputValue();
+}
+
+/** Splits a link into its parts, and fails when it doesn't have the agreed shape. */
+function readLink(link, baseURL) {
+    const match = link.match(/^(.*)\/s\/([A-Za-z0-9]{22,})#([A-Za-z0-9_-]{43})$/);
+
+    expect(match, `shape of the link ${link}`).not.toBeNull();
+    expect(match[1]).toBe(baseURL);
+
+    return { id: match[2], key: match[3] };
+}
+
+/** Opens what the browser sent with the key from the link, the way the receiver will. */
+async function open({ ciphertext, iv }, key) {
+    const bytes = (text) => Buffer.from(text, 'base64url');
+    const imported = await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, [
+        'decrypt',
+    ]);
+    const text = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: bytes(iv) },
+        imported,
+        bytes(ciphertext),
+    );
+
+    return new TextDecoder().decode(text);
+}
+
+/** Records every request from now on, with everything in it that reaches a server. */
+function recordRequests(page) {
+    const requests = [];
+
+    page.on('request', (request) => requests.push(request));
+
+    return {
+        requests,
+        async everythingSent() {
+            const parts = await Promise.all(
+                requests.map(async (request) =>
+                    [
+                        request.url(),
+                        JSON.stringify(await request.allHeaders()),
+                        request.postDataBuffer()?.toString() ?? '',
+                    ].join('\n'),
+                ),
+            );
+
+            return parts.join('\n');
+        },
+    };
+}
+
+/** The ways a text could be hidden in a request without being locked. */
+function disguises(data) {
+    const buffer = Buffer.from(data);
+    const text = buffer.toString();
+
+    return [
+        text,
+        encodeURIComponent(text),
+        new URLSearchParams({ x: text }).toString().slice(2),
+        buffer.toString('base64').replace(/=+$/, ''),
+        buffer.toString('base64url'),
+        buffer.toString('hex'),
+    ];
+}
+
+/** Presses Tab until the element has the focus, as someone without a mouse would. */
+async function tabTo(page, element) {
+    for (let presses = 0; presses < 15; presses++) {
+        await page.keyboard.press('Tab');
+        if (await element.evaluate((node) => node === node.ownerDocument.activeElement)) return;
+    }
+
+    await expect(element, 'reachable with the Tab key').toBeFocused();
+}
+
+test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+});
+
+for (const [name, secret] of [
+    ['of 1 character', 'a'],
+    ['with line breaks, spaces, accents and emoji', '  één\n\n  twee 🔑  '],
+    ['of 5,000 characters of 3 bytes', '€'.repeat(5000)],
+    ['of 5,000 characters counted as emoji', '🔑'.repeat(2500)],
+]) {
+    test(`1.1 makes a link for a secret ${name}`, async ({ page, baseURL }) => {
+        const sent = page.waitForRequest((request) => request.method() === 'POST');
+
+        const link = await makeLink(page, secret);
+
+        const { key } = readLink(link, baseURL);
+        await expect(linkField(page)).not.toBeEditable();
+        expect(await open((await sent).postDataJSON(), key)).toBe(secret);
+    });
+}
+
+test('1.2 copies exactly the link and says so', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const link = await makeLink(page, 'hunter2');
+    await expect(page.getByText('Gekopieerd')).toBeHidden();
+
+    await copyButton(page).click();
+
+    await expect(page.getByRole('status')).toHaveText('Gekopieerd');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
+});
+
+for (const [name, secret, message] of [
+    ['is empty', '', 'Vul eerst een geheim in.'],
+    [
+        'is 1 character too long',
+        'a'.repeat(5001),
+        'Je geheim is te lang. Het mag hooguit 5.000 tekens zijn.',
+    ],
+    [
+        'is too long because emoji count double',
+        `${'🔑'.repeat(2500)}a`,
+        'Je geheim is te lang. Het mag hooguit 5.000 tekens zijn.',
+    ],
+    [
+        'is a very long pasted key',
+        'k'.repeat(20000),
+        'Je geheim is te lang. Het mag hooguit 5.000 tekens zijn.',
+    ],
+]) {
+    test(`1.3 explains, keeps the text and sends nothing when the secret ${name}`, async ({
+        page,
+    }) => {
+        await page.waitForLoadState('networkidle');
+        const { requests } = recordRequests(page);
+        await secretField(page).fill(secret);
+
+        await makeButton(page).click();
+
+        await expect(page.getByRole('alert')).toHaveText(message);
+        await expect(secretField(page)).toHaveValue(secret);
+        await expect(linkField(page)).toBeHidden();
+        expect(requests.map((request) => request.url())).toEqual([]);
+    });
+}
+
+// Chromium logs a failed request as a console error, so these use the test without that check.
+for (const [name, fail] of [
+    ['refuses the data', (route) => route.fulfill({ status: 422, json: { message: 'No' } })],
+    ['has an error', (route) => route.fulfill({ status: 500, body: 'Server Error' })],
+    ['cannot be reached', (route) => route.abort('connectionrefused')],
+]) {
+    testAllowingConsoleErrors(
+        `1.4 says so, keeps the text and allows another try when the server ${name}`,
+        async ({ page }) => {
+            await page.route('**/secrets', fail);
+            await secretField(page).fill('hunter2');
+
+            await makeButton(page).click();
+
+            await expect(page.getByRole('alert')).toHaveText(
+                'Het maken van de link is niet gelukt. Probeer het opnieuw.',
+            );
+            await expect(secretField(page)).toHaveValue('hunter2');
+            await expect(linkField(page)).toBeHidden();
+
+            await page.unroute('**/secrets');
+            await makeButton(page).click();
+
+            await expect(linkField(page)).toHaveValue(/\/s\//);
+            await expect(page.getByText('Het maken van de link is niet gelukt')).toBeHidden();
+        },
+    );
+}
+
+test('1.5 works with only a keyboard', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+
+    await tabTo(page, secretField(page));
+    await page.keyboard.type('hunter2');
+    await tabTo(page, makeButton(page));
+    await page.keyboard.press('Enter');
+    await expect(linkField(page)).toHaveValue(/\/s\//);
+    await tabTo(page, copyButton(page));
+    await page.keyboard.press('Enter');
+
+    await expect(page.getByRole('status')).toHaveText('Gekopieerd');
+});
+
+test('1.5 has no accessibility problems before, after an error and with a link', async ({
+    page,
+    context,
+}) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await expect(secretField(page)).toBeVisible();
+    await expectAccessible(page);
+
+    await makeButton(page).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expectAccessible(page);
+
+    await makeLink(page, 'hunter2');
+    await copyButton(page).click();
+    await expect(page.getByRole('status')).toHaveText('Gekopieerd');
+    await expectAccessible(page);
+});
+
+test('1.6 never sends the secret or the key', async ({ page, context, baseURL }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const secret = 'Geheim wachtwoord ü>>>???~~~';
+    const recorded = recordRequests(page);
+    await page.reload();
+
+    const { key } = readLink(await makeLink(page, secret), baseURL);
+    await copyButton(page).click();
+    await page.waitForLoadState('networkidle');
+
+    const sent = await recorded.everythingSent();
+    for (const value of [...disguises(secret), key, ...disguises(Buffer.from(key, 'base64url'))]) {
+        expect(sent).not.toContain(value);
+    }
+
+    const posts = recorded.requests.filter((request) => request.method() === 'POST');
+    expect(posts).toHaveLength(1);
+    expect(Object.keys(posts[0].postDataJSON()).sort()).toEqual(['ciphertext', 'iv']);
+});
+
+test('1.6 removes the secret from the text field once the link is there', async ({ page }) => {
+    await makeLink(page, 'hunter2');
+
+    await expect(secretField(page)).toHaveValue('');
+});
+
+test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('1.6 pressing the button does not send the secret', async ({ page }) => {
+        const recorded = recordRequests(page);
+        await secretField(page).fill('nietversturen123');
+
+        // Forced, because a button that is switched off is a fine answer too.
+        await makeButton(page).click({ force: true });
+        // There is nothing to wait for when all is well, so give a form time to be sent.
+        await page.waitForTimeout(1000);
+
+        const sent = await recorded.everythingSent();
+        for (const value of disguises('nietversturen123')) expect(sent).not.toContain(value);
+        expect(page.url()).not.toContain('nietversturen123');
+    });
+});
