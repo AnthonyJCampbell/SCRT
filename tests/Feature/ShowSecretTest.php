@@ -10,7 +10,7 @@ use Illuminate\Testing\TestResponse;
 /** Puts a secret straight into the database, and returns its ID. */
 function storeSecret(array $changes = []): string
 {
-    $id = Str::random(22);
+    $id = $changes['id'] ?? Str::random(22);
 
     DB::table('secrets')->insert(['id' => $id, ...locked(), 'created_at' => now(), ...$changes]);
 
