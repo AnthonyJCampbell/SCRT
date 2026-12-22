@@ -108,3 +108,13 @@ it('6.5 holds for a script that skips the page and pretends to be someone else',
         ->assertTooManyRequests();
     $this->assertDatabaseCount('secrets', 30);
 });
+
+it('6.1 counts one IPv6 connection as one visitor, although it has endless addresses', function () {
+    $this->freezeSecond();
+    foreach (range(1, 30) as $number) {
+        makeLinkFrom("2001:db8:1:2::$number")->assertCreated();
+    }
+
+    makeLinkFrom('2001:db8:1:2:ffff::1')->assertTooManyRequests();
+    makeLinkFrom('2001:db8:1:3::1')->assertCreated();
+});

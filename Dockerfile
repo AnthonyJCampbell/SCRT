@@ -33,4 +33,5 @@ ENV APP_ENV=production \
 
 # No USER line: a volume is often mounted as root's. The start script hands it to www-data and
 # then continues as that user.
+HEALTHCHECK CMD curl --fail --silent --output /dev/null "http://localhost:${PORT:-8080}/" || exit 1
 CMD ["bash", "docker/start.sh"]

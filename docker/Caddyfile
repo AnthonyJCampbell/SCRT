@@ -13,9 +13,11 @@
 }
 
 :{$PORT:8080} {
-	# Some platforms, such as Railway, name the visitor in X-Real-IP. SCRT reads the usual header.
-	@platform header X-Real-IP *
-	request_header @platform X-Forwarded-For {header.X-Real-IP}
+	# SCRT reads the visitor's address from X-Forwarded-For. A platform that puts it somewhere else, such
+	# as Railway in X-Real-IP, needs SCRT_ADDRESS_HEADER. Only set it when the platform replaces what a
+	# visitor sends in that header. Otherwise anyone can make up an address.
+	@address header {$SCRT_ADDRESS_HEADER:X-Forwarded-For} *
+	request_header @address X-Forwarded-For {header.{$SCRT_ADDRESS_HEADER:X-Forwarded-For}}
 
 	root * /app/public
 	encode zstd br gzip

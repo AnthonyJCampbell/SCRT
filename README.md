@@ -40,9 +40,12 @@ The image below does everything a server needs. Without it: use HTTPS, run `php 
 
 - `APP_KEY` (required): make one with `php artisan key:generate --show`, and keep it secret.
 - `SCRT_DEMO=true`: says on the start page that this is a demo.
-- `SCRT_BEHIND_PLATFORM=false`: only if nothing stands in front of it. Otherwise SCRT believes what the platform says about a visitor's address.
+- `SCRT_ADDRESS_HEADER=X-Real-IP`: on Railway. Elsewhere, let the web server in front add the visitor's address to `X-Forwarded-For`.
+- `SCRT_BEHIND_PLATFORM=false`: only when nothing stands in front of it.
 - `PORT`: where it listens, 8080 unless set.
 - A volume on `/data`, so secrets survive an update.
+
+Choose a server in the EU, and switch off the access log of whatever stands in front of it: that log holds the addresses of visitors.
 
 ## Check it
 

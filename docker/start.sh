@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
+: "${APP_KEY:?is missing. See \"Host it\" in the readme.}"
+
 # Only root can take ownership of the volume. Everything after this runs as an ordinary user.
 if [ "$(id -u)" = 0 ]; then
     chown -R www-data:www-data /data /config

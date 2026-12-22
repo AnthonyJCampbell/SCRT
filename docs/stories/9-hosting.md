@@ -29,3 +29,4 @@ Every version that is merged goes online without extra work. The platform follow
 ## What happened
 
 - **A hole found by a test:** to count visitors apart, the hosted version has to believe the platform about their address. The first version believed anyone, so a script could have pretended to be someone else and got around the limit. SCRT now only does so where a platform really stands in front of it.
+- **Found by the security review:** on a server of your own, a visitor could make up an address, because we read a header that only Railway protects. And an IPv6 connection has endless addresses, so the limit now counts the part that they share.

@@ -122,6 +122,7 @@ jobs:
       - name: Start it with a temporary key
         run: >
           docker run --detach --name scrt --publish 8080:9000 --env PORT=9000
+          --env SCRT_ADDRESS_HEADER=X-Real-IP
           --env APP_KEY="base64:$(openssl rand -base64 32)" --volume scrt:/data scrt
       - name: The start page and its stylesheet load
         run: |
