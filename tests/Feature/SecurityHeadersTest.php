@@ -14,7 +14,7 @@ it('2.9 sets no cookie on any page or request', function () {
     expect($this->get('/')->headers->getCookies())->toBe([], 'cookies on the start page');
 
     $id = str_repeat('a', 22);
-    DB::table('secrets')->insert(['id' => $id, ...locked(), 'created_at' => now()]);
+    DB::table('secrets')->insert(['id' => $id, ...lockedSecret(), 'views_left' => 1, 'created_at' => now()]);
 
     $responses = [
         'the page of a secret' => $this->get("/s/$id")->assertOk(),

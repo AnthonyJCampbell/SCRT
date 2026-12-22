@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -8,10 +9,12 @@ it('1.9 stores exactly the locked secret, its IV, an ID and the time', function 
 
     $response = $this->postJson('/secrets', locked())->assertCreated();
 
-    expect(array_keys($response->json()))->toBe(['id'])
+    expect(array_keys($response->json()))->toBe(['id', 'expires_at'])
         ->and(DB::table('secrets')->get()->map(fn ($row) => (array) $row)->all())->toEqual([[
             'id' => $response->json('id'),
-            ...locked(),
+            ...lockedSecret(),
+            'expires_at' => now()->addDay()->toDateTimeString(),
+            'views_left' => 1,
             'created_at' => now()->toDateTimeString(),
         ]]);
 });
@@ -31,7 +34,7 @@ it('1.9 writes nothing of a request to the log, whether it is accepted or refuse
     $this->postJson('/secrets', locked(['key' => 'the-key-that-must-not-be-logged']))
         ->assertUnprocessable();
 
-    expectNotLogged($log, [...array_values(locked()), $id, 'the-key-that-must-not-be-logged']);
+    expectNotLogged($log, [...array_values(lockedSecret()), $id, 'the-key-that-must-not-be-logged']);
 });
 
 it('1.9 writes nothing of a request to the log when saving fails', function () {
@@ -40,7 +43,7 @@ it('1.9 writes nothing of a request to the log when saving fails', function () {
 
     $this->postJson('/secrets', locked())->assertInternalServerError();
 
-    expectNotLogged($log, array_values(locked()));
+    expectNotLogged($log, array_values(lockedSecret()));
 });
 
 it('1.12 accepts a locked secret of exactly 20,024 characters', function () {
@@ -63,8 +66,8 @@ it('1.10 refuses bad data and stores nothing', function (array $body) {
     $this->assertDatabaseCount('secrets', 0);
 })->with([
     'nothing at all' => [[]],
-    'no locked secret' => [['iv' => locked()['iv']]],
-    'no IV' => [['ciphertext' => locked()['ciphertext']]],
+    'no locked secret' => [Arr::except(locked(), 'ciphertext')],
+    'no IV' => [Arr::except(locked(), 'iv')],
     'an empty locked secret' => [locked(['ciphertext' => ''])],
     'a locked secret that is too short' => [locked(['ciphertext' => str_repeat('A', 20023)])],
     'a locked secret that is too long' => [locked(['ciphertext' => str_repeat('A', 20025)])],

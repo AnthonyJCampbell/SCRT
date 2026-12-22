@@ -1,21 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Illuminate\Testing\TestResponse;
-
-/** Puts a secret straight into the database, and returns its ID. */
-function storeSecret(array $changes = []): string
-{
-    $id = $changes['id'] ?? Str::random(22);
-
-    DB::table('secrets')->insert(['id' => $id, ...locked(), 'created_at' => now(), ...$changes]);
-
-    return $id;
-}
 
 /** IDs that no secret has, some of them oddly shaped. */
 function unknownIds(): array
@@ -29,38 +16,6 @@ function unknownIds(): array
         'with SQL in it' => '%27%20OR%201=1--',
         'with a zero byte' => '%00',
     ];
-}
-
-/** Everything someone can learn from an answer, apart from the time it was given. */
-function answer(TestResponse $response): array
-{
-    return [
-        'status' => $response->getStatusCode(),
-        'body' => $response->getContent(),
-        'headers' => collect($response->headers->all())->except('date')->sortKeys()->all(),
-    ];
-}
-
-/** Runs the test against a real database file, because the usual one only exists in memory. */
-function withDatabaseFile(Closure $test): void
-{
-    $directory = sys_get_temp_dir().'/scrt-test-'.Str::random(12);
-    $file = $directory.'/secrets.sqlite';
-    File::makeDirectory($directory);
-    File::put($file, '');
-
-    $usual = DB::getDefaultConnection();
-    config(['database.connections.file' => [...config('database.connections.sqlite'), 'database' => $file]]);
-    DB::setDefaultConnection('file');
-
-    try {
-        Artisan::call('migrate', ['--force' => true]);
-        $test($file);
-    } finally {
-        DB::setDefaultConnection($usual);
-        DB::purge('file');
-        File::deleteDirectory($directory);
-    }
 }
 
 it('2.1 shows the page with the button, without the secret or its ID', function () {
@@ -103,7 +58,7 @@ it('3.1 hands over the locked secret and its IV, and deletes that record only', 
     $id = storeSecret($mine);
     $other = storeSecret();
 
-    $this->postJson("/s/$id")->assertOk()->assertExactJson($mine);
+    $this->postJson("/s/$id")->assertOk()->assertExactJson([...$mine, 'views_left' => 0]);
 
     expect(DB::table('secrets')->pluck('id')->all())->toBe([$other]);
 });
@@ -155,7 +110,7 @@ it('3.1 writes nothing of a secret to the log when handing it over', function ()
     $this->postJson("/s/$id")->assertOk();
     $this->postJson("/s/$id")->assertNotFound();
 
-    expectNotLogged($log, [...array_values(locked()), $id]);
+    expectNotLogged($log, [...array_values(lockedSecret()), $id]);
 });
 
 it('3.1 writes nothing of a secret to the log when the database fails', function () {
@@ -167,7 +122,7 @@ it('3.1 writes nothing of a secret to the log when the database fails', function
     $this->postJson("/s/$id")->assertInternalServerError();
 
     // A stack trace shows only the start of a value.
-    expectNotLogged($log, [...array_values(locked()), $id, substr($id, 0, 10)]);
+    expectNotLogged($log, [...array_values(lockedSecret()), $id, substr($id, 0, 10)]);
 });
 
 it('3.2 leaves nothing of the locked secret in the database file', function () {
@@ -196,50 +151,7 @@ it('3.2 leaves nothing of the locked secret in the database file', function () {
 it('3.5 gives the secret to exactly one of several people who press at the same moment', function () {
     withDatabaseFile(function (string $file) {
         $id = storeSecret();
-        $gate = dirname($file).'/gate';
-        $closed = fopen($gate, 'c');
-        flock($closed, LOCK_EX);
-
-        $environment = [
-            ...getenv(),
-            'APP_ENV' => 'testing',
-            'APP_DEBUG' => 'true', // So that a failure says why.
-            'APP_KEY' => config('app.key'),
-            'CACHE_STORE' => 'array',
-            'LOG_CHANNEL' => 'null',
-            'DB_CONNECTION' => 'sqlite',
-            'DB_DATABASE' => $file,
-        ];
-
-        $people = [];
-        foreach (range(1, 6) as $person) {
-            $process = proc_open(
-                [PHP_BINARY, __DIR__.'/Support/open-secret.php', $id, $gate],
-                [1 => ['pipe', 'w'], 2 => ['redirect', 1]],
-                $pipes,
-                env_vars: $environment,
-            );
-            $people[] = [$process, $pipes[1]];
-        }
-
-        foreach ($people as [, $output]) {
-            expect(fgets($output))->toBe("ready\n");
-        }
-
-        // While we hold the database's write lock, everyone can read but nobody can delete. A version
-        // that first looks and then deletes therefore lets everyone look before the first deletion.
-        $database = new PDO("sqlite:$file");
-        $database->exec('begin immediate');
-        flock($closed, LOCK_UN);
-        usleep(1_500_000);
-        $database->exec('commit');
-
-        $answers = [];
-        foreach ($people as [$process, $output]) {
-            $answers[] = stream_get_contents($output);
-            proc_close($process);
-        }
-        fclose($closed);
+        $answers = pressAtOnce($file, $id, people: 6);
 
         $statuses = array_map(fn (string $answer) => strtok($answer, "\n"), $answers);
         sort($statuses);

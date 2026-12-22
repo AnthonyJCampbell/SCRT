@@ -235,7 +235,12 @@ test('1.6 never sends the secret or the key', async ({ page, context, baseURL })
 
     const posts = recorded.requests.filter((request) => request.method() === 'POST');
     expect(posts).toHaveLength(1);
-    expect(Object.keys(posts[0].postDataJSON()).sort()).toEqual(['ciphertext', 'iv']);
+    expect(Object.keys(posts[0].postDataJSON()).sort()).toEqual([
+        'ciphertext',
+        'expires_in',
+        'iv',
+        'views',
+    ]);
 });
 
 test('1.6 removes the secret from the text field once the link is there', async ({ page }) => {

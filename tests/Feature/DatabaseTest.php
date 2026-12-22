@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 // Adding a column has to be a deliberate choice: it means storing something new about a secret.
 it('stores nothing about a secret beyond what is needed to deliver it', function () {
     expect(Schema::getColumnListing('secrets'))
-        ->toEqualCanonicalizing(['id', 'ciphertext', 'iv', 'created_at']);
+        ->toEqualCanonicalizing(['id', 'ciphertext', 'iv', 'created_at', 'expires_at', 'views_left']);
 });
 
 it('has no tables that hold data about visitors', function () {

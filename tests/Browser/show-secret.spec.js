@@ -1,7 +1,7 @@
 // The code inside page.evaluate runs in the browser.
 /* global window, document, history, location, PageTransitionEvent */
 import { test as testAllowingConsoleErrors } from '@playwright/test';
-import { expect, expectAccessible, test } from './support.js';
+import { expect, expectAccessible, tabTo, test } from './support.js';
 
 const INCOMPLETE = 'Deze link is niet compleet. Kopieer de hele link en open hem opnieuw.';
 const UNAVAILABLE = 'Dit geheim is niet meer beschikbaar. Het is al bekeken of de link klopt niet.';
@@ -62,16 +62,6 @@ async function holdAnswer(page) {
     await page.route('**/s/*', async (route) => (await promise)(route));
 
     return resolve;
-}
-
-/** Presses Tab until the element has the focus, as someone without a mouse would. */
-async function tabTo(page, element) {
-    for (let presses = 0; presses < 15; presses++) {
-        await page.keyboard.press('Tab');
-        if (await element.evaluate((node) => node === node.ownerDocument.activeElement)) return;
-    }
-
-    await expect(element, 'reachable with the Tab key').toBeFocused();
 }
 
 test('2.1 shows the button, and nothing of the secret, until it is pressed', async ({ page }) => {
@@ -531,7 +521,9 @@ test('3.7 says on the start page how long the secret is stored', async ({ page }
     await page.goto('/');
 
     await expect(
-        page.getByText('We bewaren de versleutelde versie tot het geheim is bekeken.'),
+        page.getByText(
+            'We bewaren de versleutelde versie tot het geheim voor het laatst is bekeken of de link verloopt.',
+        ),
     ).toBeVisible();
 });
 

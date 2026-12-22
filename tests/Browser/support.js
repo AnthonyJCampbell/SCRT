@@ -33,4 +33,14 @@ export async function expectAccessible(page) {
     expect(violations.map(({ id, help }) => `${id}: ${help}`)).toEqual([]);
 }
 
+/** Presses Tab until the element has the focus, as someone without a mouse would. */
+export async function tabTo(page, element) {
+    for (let presses = 0; presses < 15; presses++) {
+        await page.keyboard.press('Tab');
+        if (await element.evaluate((node) => node === node.ownerDocument.activeElement)) return;
+    }
+
+    await expect(element, 'reachable with the Tab key').toBeFocused();
+}
+
 export { expect };
