@@ -1,40 +1,7 @@
 <?php
 
-use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-
-/** What a well-behaved browser sends. The server can't read it, so any base64url text will do. */
-function locked(array $changes = []): array
-{
-    return [
-        'ciphertext' => str_repeat('Zm9v-_Fy', 8),
-        'iv' => 'abcDEF012345-_xy',
-        ...$changes,
-    ];
-}
-
-/** Collects everything the app writes to its log from now on. */
-function recordLog(): ArrayObject
-{
-    $log = new ArrayObject;
-
-    Log::listen(fn (MessageLogged $entry) => $log->append(
-        $entry->message.' '.json_encode($entry->context).' '.($entry->context['exception'] ?? '')
-    ));
-
-    return $log;
-}
-
-function expectNotLogged(ArrayObject $log, array $values): void
-{
-    $everything = implode("\n", $log->getArrayCopy());
-
-    foreach ($values as $value) {
-        expect($everything)->not->toContain($value);
-    }
-}
 
 it('1.9 stores exactly the locked secret, its IV, an ID and the time', function () {
     $this->freezeSecond();
@@ -76,13 +43,19 @@ it('1.9 writes nothing of a request to the log when saving fails', function () {
     expectNotLogged($log, array_values(locked()));
 });
 
-it('1.10 accepts the smallest and the largest locked secret', function (int $length) {
-    $ciphertext = str_repeat('A', $length);
+it('1.12 accepts a locked secret of exactly 20,024 characters', function () {
+    $ciphertext = str_repeat('A', 20024);
 
     $this->postJson('/secrets', locked(['ciphertext' => $ciphertext]))->assertCreated();
 
     $this->assertDatabaseHas('secrets', ['ciphertext' => $ciphertext]);
-})->with(['1 character' => 23, '5,000 characters of 3 bytes' => 20022]);
+});
+
+it('1.12 refuses a locked secret that shows how long the secret is', function (int $length) {
+    $this->postJson('/secrets', locked(['ciphertext' => str_repeat('A', $length)]))->assertUnprocessable();
+
+    $this->assertDatabaseCount('secrets', 0);
+})->with(['1 character, not filled up' => 23, '5,000 characters, not filled up' => 20022]);
 
 it('1.10 refuses bad data and stores nothing', function (array $body) {
     $this->postJson('/secrets', $body)->assertUnprocessable();
@@ -93,17 +66,17 @@ it('1.10 refuses bad data and stores nothing', function (array $body) {
     'no locked secret' => [['iv' => locked()['iv']]],
     'no IV' => [['ciphertext' => locked()['ciphertext']]],
     'an empty locked secret' => [locked(['ciphertext' => ''])],
-    'a locked secret that is too short' => [locked(['ciphertext' => str_repeat('A', 22)])],
-    'a locked secret that is too long' => [locked(['ciphertext' => str_repeat('A', 20023)])],
+    'a locked secret that is too short' => [locked(['ciphertext' => str_repeat('A', 20023)])],
+    'a locked secret that is too long' => [locked(['ciphertext' => str_repeat('A', 20025)])],
     'a huge locked secret' => [locked(['ciphertext' => str_repeat('A', 1_000_000)])],
     'an IV that is too short' => [locked(['iv' => str_repeat('A', 15)])],
     'an IV that is too long' => [locked(['iv' => str_repeat('A', 17)])],
     'a number as locked secret' => [locked(['ciphertext' => 12345678901234567])],
     'a list as locked secret' => [locked(['ciphertext' => [str_repeat('A', 40)]])],
     'no value for the IV' => [locked(['iv' => null])],
-    'readable text as locked secret' => [locked(['ciphertext' => 'this is my password, not locked'])],
-    'plain base64 characters' => [locked(['ciphertext' => str_repeat('ab+/', 8)])],
-    'base64 padding' => [locked(['ciphertext' => str_repeat('A', 30).'=='])],
+    'readable text as locked secret' => [locked(['ciphertext' => str_pad('', 20024, 'this is my password, not locked ')])],
+    'plain base64 characters' => [locked(['ciphertext' => str_repeat('ab+/', 5006)])],
+    'base64 padding' => [locked(['ciphertext' => str_repeat('A', 20022).'=='])],
     'other characters in the IV' => [locked(['iv' => 'abcDEF012345+/=!'])],
 ]);
 

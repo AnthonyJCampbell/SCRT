@@ -4,6 +4,21 @@ import { lock, unlock } from '../../resources/js/crypto.js';
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 const bytes = (text) => Buffer.from(text, 'base64url');
 
+/** What is really inside a locked secret: the length of the text, the text and the filling. */
+async function decryptFilled({ ciphertext, iv, key }) {
+    const imported = await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, [
+        'decrypt',
+    ]);
+
+    return Buffer.from(
+        await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: bytes(iv) },
+            imported,
+            bytes(ciphertext),
+        ),
+    );
+}
+
 /** Flips one bit in the data behind a base64url string. */
 function tamper(text, position = 0) {
     const data = bytes(text);
@@ -19,7 +34,7 @@ describe('locking a secret', () => {
         for (const value of [ciphertext, iv, key]) expect(value).toMatch(BASE64URL);
         expect(key).toHaveLength(43);
         expect(iv).toHaveLength(16);
-        expect(bytes(ciphertext)).toHaveLength('hunter2'.length + 16);
+        expect(bytes(ciphertext)).toHaveLength(15002 + 16);
     });
 
     it('1.7 gives a different key, IV and result every time, even for the same text', async () => {
@@ -37,28 +52,49 @@ describe('locking a secret', () => {
     });
 
     it('1.7 uses standard AES-256-GCM, so the key really protects the text', async () => {
-        const { ciphertext, iv, key } = await lock('hunter2');
-        const imported = await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, [
-            'decrypt',
-        ]);
+        const filled = await decryptFilled(await lock('hunter2'));
 
-        const text = await crypto.subtle.decrypt(
-            { name: 'AES-GCM', iv: bytes(iv) },
-            imported,
-            bytes(ciphertext),
-        );
-
-        expect(new TextDecoder().decode(text)).toBe('hunter2');
+        expect(filled.subarray(2, 9).toString()).toBe('hunter2');
     });
 
     it.each([
-        ['1 character', 'a', 23],
-        ['5,000 characters of 3 bytes', '€'.repeat(5000), 20022],
-    ])('1.1 stays within what the server accepts for %s', async (_, text, length) => {
+        ['1 character', 'a'],
+        ['5,000 characters of 3 bytes', '€'.repeat(5000)],
+    ])('1.1 stays within what the server accepts for %s', async (_, text) => {
         const locked = await lock(text);
 
-        expect(locked.ciphertext).toHaveLength(length);
+        expect(locked.ciphertext).toHaveLength(20024);
         expect(await unlock(locked, locked.key)).toBe(text);
+    });
+});
+
+describe('the size of a locked secret', () => {
+    it.each([
+        ['1 character', 'a'],
+        ['a password', 'correct horse battery staple'],
+        ['accents and emoji', 'één 🔑 👨‍👩‍👧'],
+        ['zero characters at its end', 'pass\0\0\0'],
+        ['5,000 characters of 3 bytes', '€'.repeat(5000)],
+    ])('1.12 is the same for %s, and gives back exactly that', async (_, text) => {
+        const locked = await lock(text);
+
+        expect(locked.ciphertext).toHaveLength(20024);
+        expect(locked.ciphertext).toMatch(BASE64URL);
+        expect(await unlock(locked, locked.key)).toBe(text);
+    });
+
+    it.each([
+        ['a short text', 'é🔑'],
+        ['a text of more than 255 bytes', 'a'.repeat(300)],
+        ['the longest text', '€'.repeat(5000)],
+    ])('1.12 fills up %s with its length in front and zeros behind', async (_, text) => {
+        const filled = await decryptFilled(await lock(text));
+        const length = Buffer.byteLength(text);
+
+        expect(filled).toHaveLength(15002);
+        expect(filled.readUInt16BE(0)).toBe(length);
+        expect(filled.subarray(2, 2 + length).toString()).toBe(text);
+        expect(filled.subarray(2 + length).every((byte) => byte === 0)).toBe(true);
     });
 });
 
