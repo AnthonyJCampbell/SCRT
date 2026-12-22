@@ -19,8 +19,8 @@ Stories 1 to 3 are required; 4 and 5 are optional in the assignment. Everything 
 
 | Step | Version | Status |
 |---|---|---|
-| [Story 9: a public demo](stories/9-hosting.md) | v1.2.0 | Next |
-| [Story 6: limit new links](stories/6-limit-new-links.md) | v1.2.0 | Next |
+| [Story 9: a public demo](stories/9-hosting.md) | v1.2.0 | Online |
+| [Story 6: limit new links](stories/6-limit-new-links.md) | v1.2.0 | Done |
 | [Story 7: switch between Dutch and English](stories/7-switch-language.md) | v1.1.0 | Done |
 | [Story 11: one measured performance check](stories/11-performance.md) | | Planned |
 
