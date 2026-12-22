@@ -8,7 +8,7 @@
 
 **Viewing**
 
-- [x] **2.1** Opening a link shows a page with the button **Toon geheim**. The secret isn't on the page yet, locked or not. *(server, browser)*
+- [x] **2.1** Opening a link that still works shows a page with the button **Toon geheim**. The secret isn't on the page yet, locked or not. *(server, browser)*
 - [x] **2.2** Pressing the button shows exactly what was entered, including line breaks, spaces, accents and emoji. HTML in a secret shows as plain text. *(browser)*
 - [x] **2.3** **Kopieer geheim** puts exactly the secret on the clipboard and confirms it. *(browser)*
 - [x] **2.4** Everything works with only a keyboard, a screen reader is told when the secret appears, and the accessibility scan finds no problems. *(browser)*

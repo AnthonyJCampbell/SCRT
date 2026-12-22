@@ -11,7 +11,7 @@ What we chose, why, and what it costs. Newest last.
 ## 2. A "Show secret" button instead of showing it at once
 
 - **Why:** a link is often opened before its recipient sees it. Mail scanners and chat previews visit links automatically, and an AI assistant reading someone's messages may open one by accident. If loading the page used up the secret, it would be gone before the recipient arrived.
-- **How:** loading the page changes nothing. Only the click fetches the secret and counts as a view.
+- **How:** loading the page only checks whether the secret still exists. Only the click fetches the secret and counts as a view.
 - **Cost:** one extra click. It doesn't stop a program that also clicks the button.
 
 ## 3. Deleted means deleted
