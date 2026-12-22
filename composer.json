@@ -46,9 +46,11 @@
             "npx concurrently --names server,assets \"php artisan serve\" \"npm run dev\""
         ],
         "lint": [
-            "pint --test",
-            "phpstan analyse --no-progress"
+            "@lint:style",
+            "@lint:mistakes"
         ],
+        "lint:style": "pint --test",
+        "lint:mistakes": "phpstan analyse --no-progress",
         "test": "pest",
         "check": [
             "@lint",
