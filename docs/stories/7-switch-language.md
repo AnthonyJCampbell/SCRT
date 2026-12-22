@@ -2,7 +2,7 @@
 
 > As a user, I want to use SCRT in Dutch or English, so that I can also share secrets with people who don't speak Dutch.
 
-**Status:** planned, if time allows
+**Status:** in progress · **Version:** v1.2.0
 
 ## Acceptance criteria
 
@@ -12,6 +12,7 @@
 - [ ] **7.4** Without a choice, the page follows the language of the browser: Dutch for Dutch, English for every other language. *(server)*
 - [ ] **7.5** A cookie is only set when someone switches language. It holds nothing but that choice, and the next visit uses it. *(server, browser)*
 - [ ] **7.6** Any other value in that cookie shows a normal page, never an error. *(server)*
+- [ ] **7.7** While a new link or a secret is on screen, there is no switch, because the page would load again and lose it. *(browser)*
 
 ## Our thinking
 

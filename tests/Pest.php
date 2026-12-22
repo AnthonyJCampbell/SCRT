@@ -12,7 +12,11 @@ use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 // Every server test runs against the full app, with a fresh, empty database.
-pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
+// The tests read Dutch, so they ask for Dutch, as a Dutch browser would.
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->beforeEach(fn () => $this->withHeader('Accept-Language', 'nl-NL'))
+    ->in('Feature');
 
 /** What a well-behaved browser sends. The server can't read it, so any base64url text will do. */
 function locked(array $changes = []): array

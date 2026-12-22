@@ -1,0 +1,96 @@
+import { expect, expectAccessible, makeLink, tabTo, test } from './support.js';
+
+const languages = (page) => page.getByRole('group', { name: 'Taal / Language' });
+const button = (page, name) => page.getByRole('button', { name, exact: true });
+const pageLanguage = (page) => page.locator('html');
+
+test('7.1 switches the language with the keyboard and shows which one is on', async ({ page }) => {
+    await page.goto('/');
+    await expect(button(page, 'Nederlands')).toHaveAttribute('aria-pressed', 'true');
+    await expect(button(page, 'English')).toHaveAttribute('aria-pressed', 'false');
+    await expect(button(page, 'English')).toHaveText('EN');
+    await expectAccessible(page);
+
+    await tabTo(page, button(page, 'English'));
+    await page.keyboard.press('Enter');
+
+    await expect(pageLanguage(page)).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('heading', { name: 'Create a secret' })).toBeVisible();
+    await expect(button(page, 'English')).toHaveAttribute('aria-pressed', 'true');
+    await expectAccessible(page);
+
+    await button(page, 'Nederlands').click();
+    await expect(page.getByRole('heading', { name: 'Geheim aanmaken' })).toBeVisible();
+});
+
+test('7.3 keeps the key, sends nothing and uses no view when switching', async ({ page }) => {
+    await page.goto('/');
+    const link = await makeLink(page);
+    const key = link.split('#')[1];
+    await page.goto(link);
+    const requests = [];
+    page.on('request', (request) => requests.push(request));
+
+    await button(page, 'English').click();
+
+    await expect(pageLanguage(page)).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveURL(link);
+    // The only view is still there.
+    await button(page, 'Show secret').click();
+    await expect(page.locator('#secret-text')).toHaveText('hunter2');
+    expect(requests.filter((request) => request.method() === 'POST')).toHaveLength(1);
+    for (const request of requests) {
+        const headers = JSON.stringify(await request.allHeaders());
+        expect(`${request.url()}${headers}${request.postData() ?? ''}`).not.toContain(key);
+    }
+});
+
+test('7.5 sets a cookie only when switching, and remembers the choice', async ({
+    page,
+    context,
+}) => {
+    await page.goto('/');
+    await expect(languages(page)).toBeVisible();
+    expect(await context.cookies()).toEqual([]);
+
+    await button(page, 'English').click();
+    await expect(pageLanguage(page)).toHaveAttribute('lang', 'en');
+
+    const cookies = await context.cookies();
+    expect(cookies).toHaveLength(1);
+    expect(cookies[0]).toMatchObject({
+        name: 'language',
+        value: 'en',
+        path: '/',
+        sameSite: 'Lax',
+    });
+    const days = (cookies[0].expires - Date.now() / 1000) / 86_400;
+    expect(Math.round(days)).toBe(365);
+    const next = await context.newPage();
+    await next.goto('/');
+    await expect(pageLanguage(next)).toHaveAttribute('lang', 'en');
+});
+
+test('7.7 has no switch while a new link or a secret is on screen', async ({ page }) => {
+    await page.goto('/');
+    await button(page, 'English').click();
+    await page.getByLabel('Secret', { exact: true }).fill('hunter2');
+    await expect(languages(page)).toBeVisible();
+
+    await button(page, 'Create share link').click();
+
+    const link = page.locator('#link');
+    await expect(link).toHaveText(/\/s\/.+#/);
+    await expect(languages(page)).toBeHidden();
+    // 7.2: the date is in the language of the page.
+    await expect(page.getByText(/This link works until [A-Z][a-z]+ \d{1,2}, \d{4}/)).toBeVisible();
+    const address = await link.textContent();
+    await button(page, 'New secret').click();
+    await expect(languages(page)).toBeVisible();
+
+    await page.goto(address);
+    await expect(languages(page)).toBeVisible();
+    await button(page, 'Show secret').click();
+    await expect(page.locator('#secret-text')).toHaveText('hunter2');
+    await expect(languages(page)).toBeHidden();
+});
