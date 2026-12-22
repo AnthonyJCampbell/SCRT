@@ -22,7 +22,7 @@ Each criterion says in brackets which tests prove it.
 - [x] **1.7** Every secret gets its own random 256-bit key and its own random IV, so locking the same text twice gives different results. *(encryption)*
 - [x] **1.8** A locked secret only opens with the right key. A wrong key or changed data gives an error, never wrong text. *(encryption)*
 - [x] **1.9** The database gets the locked secret, its IV, a random ID and the time, and nothing else. *(server)*
-- [ ] **1.12** Every locked secret has the same size, so it doesn't show how long the secret is. Added later, together with stories 2 and 3. *(encryption, server)*
+- [x] **1.12** Every locked secret has the same size, so it doesn't show how long the secret is. Added later, together with stories 2 and 3. *(encryption, server)*
 
 **Limits, enforced by the server**
 

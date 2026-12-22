@@ -65,3 +65,5 @@ What we chose, why, and what it costs. Newest last.
 - A laptop or browser extension that is already compromised.
 - A hacked server that sends altered code to the browser.
 - A copied secret that stays in the clipboard history.
+- Someone who uses the same computer and finds the link in the browser history before it has been viewed.
+- A web server that logs IP addresses. SCRT itself stores none, but whoever hosts it has to switch that off.

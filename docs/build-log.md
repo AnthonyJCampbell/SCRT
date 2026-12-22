@@ -14,6 +14,20 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 | 13:00 | 13:30 | Story 1, built by the agents on their own during the lunch break |
 | 13:30 | | Testing and merging story 1, then stories 2 and 3 |
 
+### Person and agents
+
+Measured from the timestamps in the session log, in minutes.
+
+| Part | Person | Agents |
+|---|---|---|
+| Requirements and approach | 21 | 8 |
+| Setup, criteria and pipeline | 13 | 47 |
+| Story 1: tests, code, reviews, fixes | 0 | 30 |
+| Story 1: testing by hand, questions, merging | 7 | 1 |
+
+- **Person** is the time between an answer from the agents and the next message: reading, testing, deciding and typing. It is a minimum, because reading and testing also happen while the agents work.
+- **Agents** is the time from a message to the finished answer. It includes running the tests on a laptop and waiting for GitHub. Agents that work at the same time count once.
+
 ## 11:30 Thinking first
 
 - We compared the assignment with the first ideas and corrected a few: the limits belong on the server, "no data can ever leak" is not a promise anyone can keep, and a full review of every small change would eat up the time.
@@ -50,3 +64,5 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 - **Simpler:** Laravel set three cookies that nothing used. They are gone.
 - **Faster:** agents run only the tests that belong to their change. The full set runs once before every push, and again on GitHub.
 - **Visible:** what the reviewers report, and what is done with it, is now posted on the pull request.
+- **Went wrong:** writing the tests took 4 minutes, running them 18. Browser tests for a page that didn't exist yet each waited 30 seconds for a button. They now give up after 5, every agent has a time limit, and the PM gets a signal when a step takes too long.
+- **Overlap:** the tests for stories 4 and 5 were written while stories 2 and 3 were being built.

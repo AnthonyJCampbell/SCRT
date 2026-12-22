@@ -2,27 +2,27 @@
 
 > As a user, I want to view a password after opening a link, so that I can save it.
 
-**Status:** in progress · **Version:** v0.1.0, together with stories 1 and 3
+**Status:** built and reviewed · **Version:** v0.1.0, together with stories 1 and 3
 
 ## Acceptance criteria
 
 **Viewing**
 
-- [ ] **2.1** Opening a link shows a page with the button **Toon geheim**. The secret isn't on the page yet, locked or not. *(server, browser)*
-- [ ] **2.2** Pressing the button shows exactly what was entered, including line breaks, spaces, accents and emoji. HTML in a secret shows as plain text. *(browser)*
-- [ ] **2.3** **Kopieer geheim** puts exactly the secret on the clipboard and confirms it. *(browser)*
-- [ ] **2.4** Everything works with only a keyboard, a screen reader is told when the secret appears, and the accessibility scan finds no problems. *(browser)*
+- [x] **2.1** Opening a link shows a page with the button **Toon geheim**. The secret isn't on the page yet, locked or not. *(server, browser)*
+- [x] **2.2** Pressing the button shows exactly what was entered, including line breaks, spaces, accents and emoji. HTML in a secret shows as plain text. *(browser)*
+- [x] **2.3** **Kopieer geheim** puts exactly the secret on the clipboard and confirms it. *(browser)*
+- [x] **2.4** Everything works with only a keyboard, a screen reader is told when the secret appears, and the accessibility scan finds no problems. *(browser)*
 
 **When something is wrong**
 
-- [ ] **2.5** If the key is missing or has the wrong length, the page says the link is incomplete and doesn't contact the server. The secret stays available. *(browser)*
-- [ ] **2.6** If the server can't be reached or doesn't answer within 10 seconds, the page says so and I can try again. *(browser)*
+- [x] **2.5** If the key is missing or has the wrong length, the page says the link is incomplete and doesn't contact the server. The secret stays available. *(browser)*
+- [x] **2.6** If the server can't be reached or doesn't answer within 10 seconds, the page says so and I can try again. *(browser)*
 
 **Leaving nothing behind**
 
-- [ ] **2.7** Once the secret is shown, the key is gone from the address bar. *(browser)*
+- [x] **2.7** Once the secret is shown, the key is gone from the address bar. *(browser)*
 - [ ] **2.8** When I leave the page, the secret is wiped from it. The back button and reopening the closed tab don't bring it back. *(browser for the wiping; by hand in Chrome and Firefox for the rest)*
-- [ ] **2.9** No page sets a cookie. *(server)*
+- [x] **2.9** No page sets a cookie. *(server)*
 
 ## Our thinking
 
@@ -34,4 +34,7 @@ If someone changes a character in the key, the page can only tell after fetching
 
 ## What happened
 
-Nothing yet.
+- **Accessibility:** someone who returned to a wiped page wasn't told what to do. The message now says to ask the sender for a new link. The reviewer also wanted a warning on a used link that someone else may have read the password. We left that out and keep the message short: it says that the secret is no longer available.
+- **Security:** a secret could still appear when someone left the page while it was being fetched. The request is now cancelled.
+- **Can't be fixed:** the browser's own history list keeps the full link. That is harmless after viewing, and is listed with what SCRT can't protect against.
+- **By hand:** the back button and a reopened tab have to be tried by a person, because test browsers switch off the memory that causes the problem.
