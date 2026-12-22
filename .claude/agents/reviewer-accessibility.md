@@ -13,3 +13,5 @@ The browser tests already run an automatic accessibility scan. You look for what
 - **Words:** does every message say what happened and what to do next, without jargon?
 
 Report as described in `.claude/skills/build-story/review-format.md`.
+
+No command may take longer than a minute, and never wait with `sleep`. Report what you have when your time is up, and say what is missing.

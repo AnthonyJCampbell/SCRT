@@ -22,3 +22,5 @@ Then look at it as a privacy officer who has to defend this tool under the GDPR:
 - **Nobody else involved:** does any data go to another company, or leave the EU?
 
 Report as described in `.claude/skills/build-story/review-format.md`.
+
+No command may take longer than a minute, and never wait with `sleep`. Report what you have when your time is up, and say what is missing.

@@ -1,3 +1,4 @@
+import { startCopyButton } from './copy-button.js';
 import { isSupported, lock } from './crypto.js';
 
 const MAX_LENGTH = 5000;
@@ -10,7 +11,6 @@ export function startCreateLink() {
     const error = document.getElementById('error');
     const result = document.getElementById('result');
     const linkField = document.getElementById('link');
-    const copyButton = document.getElementById('copy');
     const status = document.getElementById('status');
 
     form.addEventListener('submit', async (event) => {
@@ -54,16 +54,7 @@ export function startCreateLink() {
         if (event.detail > 1) event.preventDefault();
     });
 
-    copyButton.addEventListener('click', async () => {
-        status.textContent = '';
-
-        try {
-            await navigator.clipboard.writeText(linkField.value);
-            status.textContent = status.dataset.copied;
-        } catch {
-            status.textContent = status.dataset.copyFailed;
-        }
-    });
+    startCopyButton(() => linkField.value);
 
     function refuseSecret(message) {
         error.textContent = message;

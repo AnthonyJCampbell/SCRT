@@ -1,6 +1,6 @@
 <x-layout>
     <h1 class="text-4xl font-bold tracking-tight">{{ __('Share a secret') }}</h1>
-    <p class="mt-3 text-lg text-muted">{{ __('Send a password through a link.') }}</p>
+    <p class="mt-3 text-lg text-muted">{{ __('Send a password through a link that works once.') }}</p>
 
     <noscript>
         <p class="mt-10 text-danger">{{ __('Turn on JavaScript to create a link.') }}</p>
@@ -22,18 +22,15 @@
             spellcheck="false"
             writingsuggestions="false"
         ></textarea>
-        {{-- Empty until needed. A screen reader only announces a change in an element that is already there. --}}
-        <p
-            id="error"
-            role="alert"
-            class="mt-2 text-danger"
+        <x-error
+            class="mt-2"
             data-empty="{{ __('Enter a secret first.') }}"
             data-too-long="{{ __('Your secret is too long. It can be at most 5,000 characters.') }}"
             data-failed="{{ __('Creating the link failed. Please try again.') }}"
             data-unsupported="{{ __('Your browser is too old for SCRT. Update it or use another browser.') }}"
-        ></p>
+        />
         <x-button id="create" class="mt-4">{{ __('Create link') }}</x-button>
-        <p class="mt-4 text-sm text-muted">{{ __('End-to-end encrypted. Your secret is encrypted in your browser. Our server only receives the encrypted version, never the key.') }}</p>
+        <p class="mt-4 text-sm text-muted">{{ __('End-to-end encrypted. Your secret is encrypted in your browser. Our server only receives the encrypted version, never the key.') }} {{ __('We keep the encrypted version until the secret is viewed.') }}</p>
     </form>
 
     <div id="result" class="mt-10" hidden>
@@ -42,12 +39,9 @@
         <input id="link" class="mt-2" autocomplete="off" readonly>
         <x-button id="copy" class="mt-4">{{ __('Copy link') }}</x-button>
     </div>
-    <p
-        id="status"
-        role="status"
-        class="mt-2"
+    <x-status
         data-busy="{{ __('Creating the link…') }}"
         data-copied="{{ __('Copied') }}"
         data-copy-failed="{{ __('Copying failed. Select the link and copy it yourself.') }}"
-    ></p>
+    />
 </x-layout>

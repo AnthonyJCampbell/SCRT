@@ -10,8 +10,23 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 |---|---|---|
 | 11:30 | 12:00 | Requirements, approach, how to work with the agents |
 | 12:00 | 12:35 | Setup |
-| 12:35 | 13:05 | Acceptance criteria, separate pipeline checks |
-| 13:05 | 13:40 | Story 1, by the agents during the lunch break |
+| 12:35 | 13:00 | Acceptance criteria, separate pipeline checks |
+| 13:00 | 13:30 | Story 1, built by the agents on their own during the lunch break |
+| 13:30 | | Testing and merging story 1, then stories 2 and 3 |
+
+### Person and agents
+
+Measured from the timestamps in the session log, in minutes.
+
+| Part | Person | Agents |
+|---|---|---|
+| Requirements and approach | 21 | 8 |
+| Setup, criteria and pipeline | 13 | 47 |
+| Story 1: tests, code, reviews, fixes | 0 | 30 |
+| Story 1: testing by hand, questions, merging | 7 | 1 |
+
+- **Person** is the time between an answer from the agents and the next message: reading, testing, deciding and typing. It is a minimum, because reading and testing also happen while the agents work.
+- **Agents** is the time from a message to the finished answer. It includes running the tests on a laptop and waiting for GitHub. Agents that work at the same time count once.
 
 ## 11:30 Thinking first
 
@@ -37,8 +52,17 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 - **Merging:** GitHub now refuses to merge into `main` when a check fails.
 - **Pipeline:** the checks are split by kind of problem, so the name of a red check says what is wrong.
 
-## 13:05 Story 1
+## 13:00 Story 1
 
 - **Who did what:** one agent wrote 66 tests before there was any code, another wrote the code, four reviewed it at the same time, and the builder fixed what the PM accepted. The PM read all code and tests in between.
 - **Worked well:** separate reviewers. The two most useful findings came from the accessibility review, not from the tests or the security review.
 - **Went wrong:** six deliberate mistakes went unnoticed by the tests. A green check says less than it seems, so breaking the code on purpose stays part of every review.
+
+## 13:30 Stories 2 and 3
+
+- **Found by hand:** looking at the network data of story 1 showed that the size of an encrypted secret gives away its length. All reviewers had passed it as a small remark. It is now fixed instead of only written down.
+- **Simpler:** Laravel set three cookies that nothing used. They are gone.
+- **Faster:** agents run only the tests that belong to their change. The full set runs once before every push, and again on GitHub.
+- **Visible:** what the reviewers report, and what is done with it, is now posted on the pull request.
+- **Went wrong:** writing the tests took 4 minutes, running them 18. Browser tests for a page that didn't exist yet each waited 30 seconds for a button. They now give up after 5, every agent has a time limit, and the PM gets a signal when a step takes too long.
+- **Overlap:** the tests for stories 4 and 5 were written while stories 2 and 3 were being built.

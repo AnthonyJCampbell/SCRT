@@ -30,13 +30,16 @@ async function open({ ciphertext, iv }, key) {
     const imported = await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, [
         'decrypt',
     ]);
-    const text = await crypto.subtle.decrypt(
-        { name: 'AES-GCM', iv: bytes(iv) },
-        imported,
-        bytes(ciphertext),
+    const filled = Buffer.from(
+        await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: bytes(iv) },
+            imported,
+            bytes(ciphertext),
+        ),
     );
 
-    return new TextDecoder().decode(text);
+    // Two bytes with the length of the text, the text, and filling up to a fixed size.
+    return filled.subarray(2, 2 + filled.readUInt16BE(0)).toString();
 }
 
 /** Records every request from now on, with everything in it that reaches a server. */
