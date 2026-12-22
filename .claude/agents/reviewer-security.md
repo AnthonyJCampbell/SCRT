@@ -1,6 +1,6 @@
 ---
 name: reviewer-security
-description: Tries to break the privacy and security promises of a change. Read-only. Used by the build-story skill.
+description: Tries to break the security of a change and checks it against the GDPR. Read-only. Used by the build-story skill.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
@@ -13,6 +13,12 @@ Look at the four rules in `CLAUDE.md` first. Then:
 - **Encryption:** a new random key and IV every time? Does a changed ciphertext fail? Is the key long enough?
 - **Limits:** can a limit be skipped by sending your own request? Can two requests at the same moment both succeed?
 - **Input:** missing, huge, or wrongly typed values; text shown on a page without escaping.
-- **Privacy:** does the change store or reveal anything that isn't needed?
+
+Then look at it as a privacy officer who has to defend this tool under the GDPR:
+
+- **Only what is needed:** does the change store, log or reveal anything about a person that the feature could do without? Include IP addresses, scrambled ones too, and a locked secret that may itself hold personal data.
+- **No longer than needed:** is everything really deleted when we say so, also in logs, caches, sessions and the database file?
+- **No surprises:** does the app tell people truthfully what happens to their secret, and until when?
+- **Nobody else involved:** does any data go to another company, or leave the EU?
 
 Report as described in `.claude/skills/build-story/review-format.md`.

@@ -2,21 +2,34 @@
 
 > As a user, I want to view a password after opening a link, so that I can save it.
 
-**Status:** next · **Version:** v0.1.0
+**Status:** planned · **Version:** v0.1.0, together with stories 1 and 3
 
-## Done when
+## Acceptance criteria
 
-- [ ] Opening the link shows a page with a **Show secret** button. The secret isn't loaded yet.
-- [ ] Clicking the button shows the exact secret, including line breaks, accents and emoji.
-- [ ] A **Copy** button puts the secret on the clipboard.
-- [ ] A link with a missing or damaged key says so, without using up the secret.
-- [ ] After leaving the page, the back button or reopening the tab doesn't show the secret again.
+**Viewing**
+
+- [ ] **2.1** Opening a link shows a page with the button **Toon geheim**. The secret isn't on the page yet, locked or not. *(server, browser)*
+- [ ] **2.2** Pressing the button shows exactly what was entered, including line breaks, spaces, accents and emoji. HTML in a secret shows as plain text. *(browser)*
+- [ ] **2.3** **Kopieer geheim** puts exactly the secret on the clipboard and confirms it. *(browser)*
+- [ ] **2.4** Everything works with only a keyboard, a screen reader is told when the secret appears, and the accessibility scan finds no problems. *(browser)*
+
+**When something is wrong**
+
+- [ ] **2.5** If the key is missing or has the wrong length, the page says the link is incomplete and doesn't contact the server. The secret stays available. *(browser)*
+- [ ] **2.6** If the server can't be reached, the page says so and I can try again. *(browser)*
+
+**Leaving nothing behind**
+
+- [ ] **2.7** Once the secret is shown, the key is gone from the address bar. *(browser)*
+- [ ] **2.8** When I leave the page, the secret is wiped from it. The back button and reopening the closed tab don't bring it back. *(browser for the wiping; by hand in Chrome and Firefox for the rest)*
 
 ## Our thinking
 
 The button looks like an extra step, but it protects the secret from being opened by accident. See [decision 2](../decisions.md#2-a-show-secret-button-instead-of-showing-it-at-once).
 
-Browsers keep pages in memory to make the back button fast, and that would keep the secret on screen too. The page therefore wipes it when you leave.
+Browsers keep pages in memory to make the back button fast, and that would keep the secret on screen too. Test browsers switch this off, so an automatic test of the back button would pass even with the problem present. That is why 2.8 is also tried by hand.
+
+If someone changes a character in the key, the page can only tell after fetching the secret, so that secret is lost. We accept this: it takes a deliberate change, and the sender can make a new link.
 
 ## What happened
 

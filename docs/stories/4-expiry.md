@@ -4,12 +4,13 @@
 
 **Status:** planned · **Version:** v0.2.0
 
-## Done when
+## Acceptance criteria
 
-- [ ] I can choose 1 hour, 24 hours, 7 days or 30 days. The default is 24 hours.
-- [ ] The server refuses any other value, whatever the browser sends.
-- [ ] An expired secret is never handed over, and is deleted.
-- [ ] Expired secrets that nobody opens are also deleted, automatically.
+- [ ] **4.1** I can choose 1 hour, 1 day, 7 days or 30 days. Without a choice it is 1 day. *(browser)*
+- [ ] **4.2** The server refuses any other value and stores nothing. *(server)*
+- [ ] **4.3** With the link, I see until when it works. *(browser)*
+- [ ] **4.4** Up to that moment the link works. From that moment the server refuses it, with the same answer as for a used link, and deletes the secret. *(server)*
+- [ ] **4.5** An expired secret that nobody opens is deleted within an hour. *(server)*
 
 ## Our thinking
 

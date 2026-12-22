@@ -9,7 +9,8 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 | From | To | Work |
 |---|---|---|
 | 11:30 | 12:00 | Requirements, approach, how to work with the agents |
-| 12:00 | 12:30 | Setup |
+| 12:00 | 12:35 | Setup |
+| 12:35 | | Acceptance criteria, then story 1 |
 
 ## 11:30 Thinking first
 
@@ -26,3 +27,10 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 - **Went wrong:** GitHub's checks were green, but a fresh install on the Windows laptop took over four minutes. Composer stops any step after five, so setup could have failed on a slow machine. It no longer has that limit.
 - **Went wrong:** the full check refused to run while the app was open in another window, because the build tool allows one build at a time. Working and checking happen side by side here, so the build now skips that restriction.
 - **Readme:** it described SCRT as if it already worked. It now says what works today, and every pull request has to keep it that way.
+
+## 12:35 Sharper stories
+
+- **Criteria:** every story now has numbered acceptance criteria that say which tests prove them. Tests carry the same numbers, so code, tests and story can be laid side by side.
+- **Changed our minds:** stories 1 to 3 were going to be one pull request. Story 1 now goes first and 2 and 3 follow together, because smaller changes are easier to review well.
+- **Set aside:** limiting how many links can be made, without IP addresses or a captcha, needs its own thinking. It became story 6, with a low priority.
+- **Merging:** GitHub now refuses to merge into `main` when a check fails.

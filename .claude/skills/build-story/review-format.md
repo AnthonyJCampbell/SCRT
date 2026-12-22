@@ -6,7 +6,7 @@ A finding counts only with proof: the steps, input or command that shows the pro
 
 | Level | Meaning | How many |
 |---|---|---|
-| Serious | Breaks a rule in `CLAUDE.md`, a "Done when" item, or something users rely on | All of them |
+| Serious | Breaks a rule in `CLAUDE.md`, an acceptance criterion, or something users rely on | All of them |
 | Minor | A real improvement, but nothing breaks without it | The best three. Say how many you left out |
 
 For each finding, in plain language:

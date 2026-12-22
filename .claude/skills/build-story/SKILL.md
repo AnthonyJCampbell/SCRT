@@ -13,7 +13,7 @@ One story, or group of stories that ship together, is one branch and one pull re
 
 1. Make a branch from an up-to-date `main`. Read the story page in `docs/stories/`. If something in it can be read in two ways that matter, ask the user now.
 2. `test-writer` writes the failing tests and commits them.
-3. Check that every "Done when" item has a test and that they fail for the right reason.
+3. Check that every acceptance criterion has a test and that they fail for the right reason.
 4. `builder` makes them pass. Use Opus for encryption and deletion, Sonnet for the rest.
 5. Run `composer run check` yourself. Push and open the pull request with the template.
 
@@ -23,7 +23,7 @@ Start the reviewers at the same time:
 
 | Change | Reviewers |
 |---|---|
-| Stories 1 to 3 | Security, spec, readability and accessibility, on everything |
+| Story 1, and stories 2 and 3 together | Security, spec, readability and accessibility, on everything |
 | Stories 4 and 5 | The same four, only on what changed |
 | Visual polish | Accessibility and readability |
 
@@ -33,7 +33,7 @@ Then judge every finding yourself: **fix**, **reject** with a reason, or **ask t
 
 ## 3. Hand over
 
-1. Update the readme: what works now, and any changed command. Try each command it gives. Then update the story page (tick the items, fill in "What happened"), the roadmap and the build log. Add a decision if one was made.
+1. Update the readme: what works now, and any changed command. Try each command it gives. Then update the story page (tick the criteria, fill in "What happened"), the roadmap and the build log. Add a decision if one was made.
 2. Give the user this, in at most ten lines, and then stop:
 
    > **What it does:** one or two sentences
@@ -43,4 +43,5 @@ Then judge every finding yourself: **fix**, **reject** with a reason, or **ask t
    > **Your decision:** only if there is one
 
 3. Answer questions for as long as the user has them. The user merges. Never ask them to hurry.
-4. After the merge, tag the version on `main` if the roadmap names one.
+4. Write the merge message as described in `CLAUDE.md`, and give it to the user with the summary.
+5. After the merge, tag the version on `main` if the roadmap names one.
