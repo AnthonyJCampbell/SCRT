@@ -55,8 +55,8 @@ export function startCreateLink() {
             result.hidden = false;
             // Moving the focus tells a screen reader that the link is there.
             heading.focus();
-        } catch {
-            error.textContent = error.dataset.failed;
+        } catch ({ cause }) {
+            error.textContent = cause === 429 ? error.dataset.tooMany : error.dataset.failed;
         } finally {
             setBusy(false);
         }
@@ -118,7 +118,11 @@ async function createLink(secret, limits) {
         body: JSON.stringify({ ciphertext, iv, ...limits }), // Never add the key here.
         signal: AbortSignal.timeout(TIME_LIMIT),
     });
-    if (!response.ok) throw new Error(`The server answered with status ${response.status}`);
+    if (!response.ok) {
+        throw new Error(`The server answered with status ${response.status}`, {
+            cause: response.status,
+        });
+    }
 
     const { id, expires_at: expiresAt } = await response.json();
 

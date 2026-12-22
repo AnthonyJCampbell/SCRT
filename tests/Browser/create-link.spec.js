@@ -179,7 +179,7 @@ testAllowingConsoleErrors(
             }),
         );
         await secretField(page).fill('hunter2');
-        await page.getByRole('radio', { name: '7 dagen' }).check();
+        await page.getByRole('radio', { name: '7d' }).check();
         await page.getByLabel('Max. keer te bekijken', { exact: true }).fill('3');
 
         await makeButton(page).click();
@@ -188,7 +188,7 @@ testAllowingConsoleErrors(
             'Je hebt veel links achter elkaar gemaakt. Probeer het over een minuut opnieuw.',
         );
         await expect(secretField(page)).toHaveValue('hunter2');
-        await expect(page.getByRole('radio', { name: '7 dagen' })).toBeChecked();
+        await expect(page.getByRole('radio', { name: '7d' })).toBeChecked();
         await expect(page.getByLabel('Max. keer te bekijken', { exact: true })).toHaveValue('3');
         await expect(linkField(page)).toBeHidden();
     },

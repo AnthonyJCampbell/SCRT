@@ -10,6 +10,7 @@
     "Your secret is too long. It can be at most 5,000 characters.": "Je secret is te lang. Het mag hooguit 5.000 tekens zijn.",
     "Choose a whole number from 1 to 9,999.": "Kies een heel getal van 1 tot en met 9.999.",
     "Creating the link failed. Please try again.": "Het maken van de link is niet gelukt. Probeer het opnieuw.",
+    "You have made many links in a row. Try again in a minute.": "Je hebt veel links achter elkaar gemaakt. Probeer het over een minuut opnieuw.",
     "Your browser is too old for SCRT. Update it or use another browser.": "Je browser is te oud voor SCRT. Werk hem bij of gebruik een andere browser.",
     "Create share link": "Deellink aanmaken",
     "End-to-end encrypted. Your secret is encrypted in your browser and our server can never read it.": "End-to-end versleuteld. Je geheim wordt in je browser versleuteld en is voor onze server nooit leesbaar.",

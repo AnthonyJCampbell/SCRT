@@ -58,6 +58,12 @@ What we chose, why, and what it costs. Newest last.
 - **How:** the browser fills every secret up to the maximum size before encrypting it, and the server accepts only that size.
 - **Cost:** every secret takes about 20 KB, however short it is.
 
+## 11. A limit on new links, per address
+
+- **Why:** a script could otherwise make links without end. A limit per address means that someone who floods SCRT mostly stops themselves.
+- **How:** 30 new links a minute per IP address, counted by Laravel's own limiter. The count stays in memory, because an address is personal data and must not end up in the database, a file or a log. A server has to set `CACHE_LIMITER=apc`, or nothing is counted.
+- **Cost:** colleagues who share an address share the limit, and someone with many addresses gets past it.
+
 ## What SCRT can't protect against
 
 - Someone else who gets the full link and opens it first. The recipient does notice, because the link no longer works.
