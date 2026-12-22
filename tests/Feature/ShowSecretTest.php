@@ -95,7 +95,7 @@ it('3.4 shows the same page without the button for a used link and one that neve
 
     $page = $this->get("/s/$used")
         ->assertNotFound()
-        ->assertSee('Geheim verlopen of niet gevonden')
+        ->assertSee('Secret verlopen of niet gevonden')
         ->assertDontSee('Toon geheim');
 
     foreach (unknownIds() as $what => $id) {

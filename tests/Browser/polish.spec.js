@@ -1,11 +1,10 @@
 // The code inside page.evaluate runs in the browser.
 /* global window, document, getComputedStyle, history, PageTransitionEvent */
-import { expect, expectAccessible, makeLink, tabTo, test } from './support.js';
+import { expect, expectAccessible, makeLink, test } from './support.js';
 
 const INCOMPLETE = 'Deze link is niet compleet. Kopieer de hele link en open hem opnieuw.';
-const WIPED =
-    'Het geheim is van deze pagina gewist. Kun je het nog vaker bekijken? Open dan de link opnieuw. Vraag anders de afzender om een nieuwe.';
-const WRONG_NUMBER = 'Kies een aantal van 1 tot en met 10.';
+const REOPEN = 'Open de link opnieuw om het secret nog een keer te bekijken.';
+const WRONG_NUMBER = 'Kies een heel getal van 1 tot en met 9.999.';
 
 const secretField = (page) => page.getByLabel('Geheim', { exact: true });
 const views = (page) => page.getByLabel('Max. keer te bekijken', { exact: true });
@@ -53,12 +52,9 @@ test('8.2 has enough contrast, a visible focus and no sideways scrolling at 375 
     };
 
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Geheim aanmaken' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Secret aanmaken' })).toBeVisible();
     await check();
     await expectVisibleFocus(page, 5);
-    await button(page, 'Kies een aantal').click();
-    await check();
-    await page.keyboard.press('Escape');
     await button(page, 'Deellink aanmaken').click();
     await expect(page.getByRole('alert')).not.toBeEmpty();
     await check();
@@ -93,24 +89,24 @@ test('8.3 replaces the form with the link, how long it works and two buttons', a
     const link = await makeLink(page);
 
     await expect(page.locator('#create-link')).toBeHidden();
-    const heading = page.getByRole('heading', { name: 'Geheim aangemaakt!' });
+    const heading = page.getByRole('heading', { name: 'Secret aangemaakt!' });
     await expect(heading).toBeFocused();
     for (const text of [
         'Deel de onderstaande link. De ontvanger heeft alleen de link nodig om het geheim te zien.',
         'Deze link werkt tot ',
-        'Na 1 keer bekijken wordt het geheim verwijderd.',
+        'Na 1 keer bekijken wordt het secret verwijderd.',
     ]) {
         await expect(page.getByText(text)).toBeVisible();
     }
     await expect(linkText(page)).toHaveText(link);
     await expect(button(page, 'Kopieer link')).toBeVisible();
-    await expect(button(page, 'Nieuw geheim')).toBeVisible();
+    await expect(button(page, 'Nieuw secret')).toBeVisible();
     // Browsers bring back what was in a form field, and the link holds the key.
     expect(await linkText(page).evaluate((node) => node.matches('input, textarea'))).toBe(false);
 
-    await button(page, 'Nieuw geheim').click();
+    await button(page, 'Nieuw secret').click();
     await makeLink(page, 'hunter2', { views: 3 });
-    await expect(page.getByText('Na 3 keer bekijken wordt het geheim verwijderd.')).toBeVisible();
+    await expect(page.getByText('Na 3 keer bekijken wordt het secret verwijderd.')).toBeVisible();
 });
 
 test('8.4 shows the whole link without scrolling inside a field', async ({ page }) => {
@@ -132,28 +128,26 @@ test('8.4 shows the whole link without scrolling inside a field', async ({ page 
 
 test('8.5 brings back an empty form with the standard choices', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('radio', { name: '7 dagen' }).check();
+    await page.getByRole('radio', { name: '7d' }).check();
     const link = await makeLink(page, 'hunter2', { views: 3 });
 
-    await button(page, 'Nieuw geheim').click();
+    await button(page, 'Nieuw secret').click();
 
     await expect(secretField(page)).toBeFocused();
     await expect(secretField(page)).toHaveValue('');
-    await expect(page.getByRole('radio', { name: '1 dag', exact: true })).toBeChecked();
+    await expect(page.getByRole('radio', { name: '24u', exact: true })).toBeChecked();
     await expect(views(page)).toHaveValue('1');
     await expect(linkText(page)).toBeHidden();
     expect(await page.content()).not.toContain(link.split('#')[1]);
 });
 
-test('8.6 takes a typed or picked number of views from 1 to 10, and nothing else', async ({
-    page,
-}) => {
+test('8.6 takes any whole number of views from 1 to 9,999, and nothing else', async ({ page }) => {
     await page.goto('/');
     const requests = [];
     page.on('request', (request) => requests.push(request.method()));
     await secretField(page).fill('hunter2');
 
-    for (const typed of ['', '0', '11', '2.5', 'abc']) {
+    for (const typed of ['', '0', '-1', '10000', '2.5', 'abc']) {
         await views(page).clear();
         await views(page).pressSequentially(typed);
         await button(page, 'Deellink aanmaken').click();
@@ -164,18 +158,10 @@ test('8.6 takes a typed or picked number of views from 1 to 10, and nothing else
     }
     expect(requests).toEqual([]);
 
-    const choices = page.getByRole('button', { name: /^\d+$/ });
-    await expect(choices).toHaveCount(0);
-    await button(page, 'Kies een aantal').click();
-    await expect(choices).toHaveText(Array.from({ length: 10 }, (_, index) => `${index + 1}`));
-    await button(page, '10').click();
-    await expect(views(page)).toHaveValue('10');
-    await expect(choices).toHaveCount(0);
-
-    await views(page).fill('7');
+    await views(page).fill('9999');
     const sent = page.waitForRequest((request) => request.method() === 'POST');
     await button(page, 'Deellink aanmaken').click();
-    expect((await sent).postDataJSON().views).toBe(7);
+    expect((await sent).postDataJSON().views).toBe(9999);
     await expect(linkText(page)).toBeVisible();
 });
 
@@ -201,6 +187,10 @@ test('8.7 hides and shows the secret without counting a view', async ({ page, co
 
     expect(await blurred()).toBe(true);
     expect(await readOut()).not.toContain('verbergdit123');
+    // Not in the page at all, so the browser's inspector doesn't show it either.
+    expect(await page.content()).not.toContain('verbergdit123');
+    const hidden = await secretText(page).textContent();
+    expect(hidden).toMatch(/^•+$/);
     await button(page, 'Kopieer').click();
     await expect(page.getByRole('status')).toHaveText('Gekopieerd');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('verbergdit123');
@@ -211,13 +201,20 @@ test('8.7 hides and shows the secret without counting a view', async ({ page, co
     expect(await readOut()).toContain('verbergdit123');
     await expect(button(page, 'Verberg')).toBeVisible();
     expect(requests).toEqual([]);
-    await expect(page.getByRole('link', { name: 'Zelf een geheim delen' })).toHaveAttribute(
+
+    // Just as many dots for a longer secret, so that they don't give away the length.
+    await page.goto('/');
+    await page.goto(await makeLink(page, 'een veel langer geheim\n'.repeat(20)));
+    await button(page, 'Toon geheim').click();
+    await button(page, 'Verberg').click();
+    expect(await secretText(page).textContent()).toBe(hidden);
+    await expect(page.getByRole('link', { name: 'Eigen secret aanmaken' })).toHaveAttribute(
         'href',
         /\/$/,
     );
 });
 
-test('8.8 says after a refresh that the secret was wiped, without a button', async ({ page }) => {
+test('8.8 says after a refresh how to see the secret again, without a button', async ({ page }) => {
     await page.goto('/');
     const link = await makeLink(page, 'ververs123', { views: 2 });
     await page.goto(link);
@@ -228,7 +225,7 @@ test('8.8 says after a refresh that the secret was wiped, without a button', asy
 
     await page.reload();
 
-    await expect(page.getByRole('alert')).toHaveText(WIPED);
+    await expect(page.getByRole('alert')).toHaveText(REOPEN);
     await expect(button(page, 'Toon geheim')).toBeHidden();
     await expect(secretText(page)).toBeHidden();
     expect(await page.evaluate(() => JSON.stringify(history.state))).not.toContain('ververs123');
@@ -260,21 +257,24 @@ test('8.9 says at once that a link is incomplete, until the whole link is pasted
     await expect(secretText(page)).toHaveText('hunter2');
 });
 
-test('8.6 leads from the list back to the field, and closes it when the focus leaves', async ({
-    page,
-}) => {
-    await page.goto('/');
-    await button(page, 'Kies een aantal').click();
-    await button(page, '4').click();
-    await expect(views(page)).toBeFocused();
+for (const width of [320, 375, 480]) {
+    test(`8.2 shows the five lifetimes in one row of equal columns at ${width} pixels`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto('/');
 
-    await button(page, 'Kies een aantal').click();
-    await tabTo(page, button(page, '10'));
-    await page.keyboard.press('Tab');
-
-    await expect(button(page, '10')).toBeHidden();
-    await expect(button(page, 'Deellink aanmaken')).toBeFocused();
-});
+        const boxes = await page
+            .getByRole('radio')
+            .evaluateAll((radios) => radios.map((radio) => radio.getBoundingClientRect().toJSON()));
+        expect(boxes).toHaveLength(5);
+        for (const box of boxes) {
+            expect(box.top).toBeCloseTo(boxes[0].top, 0);
+            expect(box.width).toBeCloseTo(boxes[0].width, 0);
+        }
+        await expectNoSidewaysScrolling(page);
+    });
+}
 
 test('8.2 marks the chosen expiry when Windows replaces the colours', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
@@ -284,8 +284,8 @@ test('8.2 marks the chosen expiry when Windows replaces the colours', async ({ p
         page
             .locator('label', { hasText: name })
             .evaluate((node) => getComputedStyle(node).outlineStyle);
-    expect(await outline('1 dag')).toBe('solid');
-    expect(await outline('7 dagen')).toBe('none');
+    expect(await outline('24u')).toBe('solid');
+    expect(await outline('7d')).toBe('none');
 });
 
 // The events are sent by hand for the reason given at 2.8 in show-secret.spec.js.
@@ -319,7 +319,7 @@ test('8.9 uses up one view at most with a damaged link, and then hides the butto
     await page.goto(link);
     await button(page, 'Toon geheim').click();
     await expect(secretText(page)).toHaveText('hunter2');
-    await expect(page.getByText('Dit geheim kan nog 1 keer worden bekeken.')).toBeVisible();
+    await expect(page.getByText('Dit secret kan nog 1 keer bekeken worden.')).toBeVisible();
 });
 
 test('8.9 moves the focus to the message when an incomplete link is opened', async ({ page }) => {

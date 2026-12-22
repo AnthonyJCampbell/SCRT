@@ -7,7 +7,7 @@ it('shows the start page in Dutch', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('<html lang="nl">', escape: false)
-        ->assertSee('Geheim aanmaken');
+        ->assertSee('Secret aanmaken');
 });
 
 it('shows our own page in Dutch when a page does not exist', function () {

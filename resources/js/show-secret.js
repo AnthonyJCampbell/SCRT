@@ -2,6 +2,7 @@ import { startCopyButton } from './copy-button.js';
 import { isSupported, unlock } from './crypto.js';
 
 const KEY = /^[A-Za-z0-9_-]{43}$/;
+const DOTS = '•'.repeat(12); // Always the same number, so they don't show how long the secret is.
 const TIME_LIMIT = 10_000; // milliseconds
 
 export function startShowSecret() {
@@ -15,6 +16,7 @@ export function startShowSecret() {
     const viewsLeft = document.getElementById('views-left');
     const status = document.getElementById('status');
 
+    let secret = ''; // Kept here, because it isn't on the page while it is hidden.
     let leaving; // Cancels the running request when the visitor leaves the page.
 
     checkLink();
@@ -48,38 +50,29 @@ export function startShowSecret() {
             const locked = await response.json();
 
             problem = 'damaged'; // From here on, only a wrong key can be the cause.
-            const secret = await unlock(locked, key);
+            const unlocked = await unlock(locked, key);
             leaving.signal.throwIfAborted();
-            show(secret, locked.views_left);
+            show(unlocked, locked.views_left);
         } catch {
-            // After leaving, the message for the return is the right one.
+            // After leaving, the page loads again on return.
             if (!leaving.signal.aborted) explain(problem);
         } finally {
             setBusy(false);
         }
     });
 
-    startCopyButton(() => secretText.textContent);
+    startCopyButton(() => secret);
 
     blurButton.addEventListener('click', () => setBlurred(!result.hasAttribute('data-blurred')));
 
-    // Browsers keep a page in memory for the back button, and would keep the secret on it too.
+    // Browsers keep a page in memory for the back button, and would keep the secret in it too.
     window.addEventListener('pagehide', () => {
-        const waiting = showButton.ariaDisabled === 'true';
-        if (result.hidden && !waiting) return;
-
-        // The server may already have counted this view, so a cancelled request counts as wiped too.
-        leaving.abort();
+        leaving?.abort();
         wipe();
-        // Only on return, because a screen reader doesn't announce a change on a page that isn't shown.
-        window.addEventListener(
-            'pageshow',
-            () => {
-                error.textContent = error.dataset.wiped;
-                error.focus();
-            },
-            { once: true },
-        );
+    });
+    // On return from that memory the page loads again, because only the server knows if views are left.
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) location.reload();
     });
 
     // Shows the button when the link is complete, and otherwise says why there is none.
@@ -89,7 +82,7 @@ export function startShowSecret() {
         wipe();
         error.textContent = '';
         intro.hidden = !complete;
-        if (!complete) explain(history.state?.shown ? 'wiped' : 'incomplete');
+        if (!complete) explain(history.state?.shown ? 'shown' : 'incomplete');
     }
 
     // Only after "failed" can another press help. After the others it can't, and may use up a view.
@@ -102,6 +95,7 @@ export function startShowSecret() {
     }
 
     function wipe() {
+        secret = '';
         secretText.textContent = '';
         result.hidden = true;
         status.textContent = '';
@@ -109,12 +103,13 @@ export function startShowSecret() {
 
     function setBlurred(blurred) {
         result.toggleAttribute('data-blurred', blurred);
-        secretText.ariaHidden = String(blurred);
+        secretText.textContent = blurred ? DOTS : secret;
+        secretText.ariaHidden = String(blurred); // Nobody needs to hear twelve dots.
     }
 
-    function show(secret, count) {
+    function show(unlocked, count) {
+        secret = unlocked;
         setBlurred(false);
-        secretText.textContent = secret;
         viewsLeft.textContent =
             count > 0 ? viewsLeft.dataset.some.replace(':count', count) : viewsLeft.dataset.none;
         result.hidden = false;

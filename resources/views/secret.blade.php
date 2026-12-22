@@ -8,21 +8,21 @@
 
     {{-- The script shows this part when the link is complete. --}}
     <section id="intro" hidden>
-        <x-lead>{{ __('This secret is decrypted in your browser. The server does not see what it says.') }}</x-lead>
+        <x-lead>{{ __('This secret is decrypted locally in your browser. The server does not see what it says.') }}</x-lead>
         <x-button id="show" class="w-full">{{ __('Show secret') }}</x-button>
     </section>
     <x-error
         tabindex="-1"
         class="not-empty:mt-4"
         data-incomplete="{{ __('This link is incomplete. Copy the whole link and open it again.') }}"
-        data-unavailable="{{ __('This secret is no longer available. It has already been viewed or has expired.') }}"
+        data-unavailable="{{ __('This secret no longer exists. It may have expired, been viewed the maximum number of times, or never existed.') }}"
         data-failed="{{ __('Fetching the secret failed. Please try again.') }}"
         data-damaged="{{ __('This secret cannot be opened, because the link is damaged. Ask the sender for a new link.') }}"
         data-unsupported="{{ __('Your browser is too old for SCRT. Update it or use another browser.') }}"
-        data-wiped="{{ __('The secret has been wiped from this page. Can you still view it again? Then open the link again. Otherwise, ask the sender for a new one.') }}"
+        data-shown="{{ __('Open the link again to view the secret once more.') }}"
     />
 
-    {{-- The script adds "data-blurred" here to hide the secret from people who look along. --}}
+    {{-- The script adds "data-blurred" here when dots take the place of the secret. --}}
     <section id="result" class="group" hidden>
         <p
             id="views-left"
@@ -49,6 +49,6 @@
         data-copy-failed="{{ __('Copying failed. Select the secret and copy it yourself.') }}"
     />
     <x-footnote>
-        <a href="/" class="inline-flex min-h-11 items-center text-base text-ink underline underline-offset-4">{{ __('Share a secret yourself') }}</a>
+        <a href="/" class="inline-flex min-h-11 items-center text-base text-ink underline underline-offset-4">{{ __('Create your own secret') }}&nbsp;<span aria-hidden="true">→</span></a>
     </x-footnote>
 </x-layout>

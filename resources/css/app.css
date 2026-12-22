@@ -44,17 +44,6 @@
         @apply box block w-full px-3.5 py-3 placeholder:text-muted;
     }
 
-    /* Without this feature, a browser shows the list in the middle of the screen. */
-    [popover] {
-        margin: auto;
-
-        @supports (position-area: bottom) {
-            margin: 0.5rem 0;
-            position-area: bottom span-left; /* Under the button that opens it. */
-            position-try-fallbacks: flip-block;
-        }
-    }
-
     :focus-visible {
         outline: 3px solid white;
         outline-offset: 3px;

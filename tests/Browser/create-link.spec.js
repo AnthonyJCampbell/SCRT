@@ -105,21 +105,21 @@ test('1.2 copies exactly the link and says so', async ({ page, context }) => {
 });
 
 for (const [name, secret, message] of [
-    ['is empty', '', 'Vul eerst een geheim in.'],
+    ['is empty', '', 'Vul eerst een secret in.'],
     [
         'is 1 character too long',
         'a'.repeat(5001),
-        'Je geheim is te lang. Het mag hooguit 5.000 tekens zijn.',
+        'Je secret is te lang. Het mag hooguit 5.000 tekens zijn.',
     ],
     [
         'is too long because emoji count double',
         `${'🔑'.repeat(2500)}a`,
-        'Je geheim is te lang. Het mag hooguit 5.000 tekens zijn.',
+        'Je secret is te lang. Het mag hooguit 5.000 tekens zijn.',
     ],
     [
         'is a very long pasted key',
         'k'.repeat(20000),
-        'Je geheim is te lang. Het mag hooguit 5.000 tekens zijn.',
+        'Je secret is te lang. Het mag hooguit 5.000 tekens zijn.',
     ],
 ]) {
     test(`1.3 explains, keeps the text and sends nothing when the secret ${name}`, async ({
@@ -298,7 +298,7 @@ for (const [name, secret] of [
 ]) {
     test(`1.1 hides an earlier link when the next secret is ${name}`, async ({ page }) => {
         await makeLink(page, 'hunter2');
-        await page.getByRole('button', { name: 'Nieuw geheim' }).click();
+        await page.getByRole('button', { name: 'Nieuw secret' }).click();
         await secretField(page).fill(secret);
 
         await makeButton(page).click();
@@ -360,8 +360,8 @@ for (const [name, removeFeature] of [
 }
 
 for (const [name, secret, message] of [
-    ['empty', '', 'Vul eerst een geheim in.'],
-    ['too long', 'a'.repeat(5001), 'Je geheim is te lang. Het mag hooguit 5.000 tekens zijn.'],
+    ['empty', '', 'Vul eerst een secret in.'],
+    ['too long', 'a'.repeat(5001), 'Je secret is te lang. Het mag hooguit 5.000 tekens zijn.'],
 ]) {
     test(`1.5 leads to the text field and its error when the secret is ${name}`, async ({
         page,

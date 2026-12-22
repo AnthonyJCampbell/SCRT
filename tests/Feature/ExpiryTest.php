@@ -81,7 +81,7 @@ it('4.4 shows the page without the button when an expired link is opened, and on
 
     $this->get("/s/$id")
         ->assertNotFound()
-        ->assertSee('Geheim verlopen of niet gevonden')
+        ->assertSee('Secret verlopen of niet gevonden')
         ->assertDontSee('Toon geheim');
     $this->assertDatabaseHas('secrets', ['id' => $id, 'views_left' => 3]);
 });

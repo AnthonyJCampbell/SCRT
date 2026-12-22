@@ -7,7 +7,7 @@ it('5.2 stores the chosen number of views', function (int $views) {
     $this->postJson('/secrets', locked(['views' => $views]))->assertCreated();
 
     expect((int) DB::table('secrets')->value('views_left'))->toBe($views);
-})->with([1, 2, 10]);
+})->with([1, 2, 11, 9999]);
 
 it('5.2 refuses any other number of views and stores nothing', function (array $body) {
     // First a good request, so that a refusal of every request does not count.
@@ -21,7 +21,7 @@ it('5.2 refuses any other number of views and stores nothing', function (array $
     'nothing' => [locked(['views' => null])],
     'zero' => [locked(['views' => 0])],
     'negative' => [locked(['views' => -1])],
-    'eleven' => [locked(['views' => 11])],
+    'ten thousand' => [locked(['views' => 10000])],
     'huge' => [locked(['views' => PHP_INT_MAX])],
     'a half' => [locked(['views' => 2.5])],
     'a number as text' => [locked(['views' => '3'])],

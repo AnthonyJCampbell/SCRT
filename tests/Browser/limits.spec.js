@@ -19,27 +19,24 @@ test('4.1 offers five lifetimes, with 1 day chosen, that work with a keyboard', 
     page,
 }) => {
     await page.goto('/');
-    for (const name of ['1 uur', '1 dag', '7 dagen', '30 dagen', 'Nooit']) {
+    for (const name of ['1u', '24u', '7d', '30d', 'Nooit']) {
         await expect(lifetime(page, name)).toBeVisible();
     }
-    await expect(lifetime(page, '1 dag')).toBeChecked();
+    await expect(lifetime(page, '24u')).toBeChecked();
     await expectAccessible(page);
 
-    await tabTo(page, lifetime(page, '1 dag'));
+    await tabTo(page, lifetime(page, '24u'));
     await page.keyboard.press('ArrowDown');
-    await expect(lifetime(page, '7 dagen')).toBeChecked();
+    await expect(lifetime(page, '7d')).toBeChecked();
 
     expect((await send(page)).expires_in).toBe('7d');
 });
 
-test('5.1 offers 1 to 10 views, with 1 chosen, that work with a keyboard', async ({ page }) => {
+test('5.1 has a field for the number of views, with 1 filled in, that works with a keyboard', async ({
+    page,
+}) => {
     await page.goto('/');
     await expect(views(page)).toHaveValue('1');
-    await page.getByRole('button', { name: 'Kies een aantal' }).click();
-    await expect(page.getByRole('button', { name: /^\d+$/ })).toHaveText(
-        Array.from({ length: 10 }, (_, index) => `${index + 1}`),
-    );
-    await page.keyboard.press('Escape');
 
     await tabTo(page, views(page));
     await page.keyboard.press('ArrowUp');
@@ -84,9 +81,9 @@ test('5.6 says with the secret how many views are left, and when it was the last
     const link = await makeLink(page, 'hunter2', { views: 3 });
 
     for (const message of [
-        'Dit geheim kan nog 2 keer worden bekeken.',
-        'Dit geheim kan nog 1 keer worden bekeken.',
-        'Dit was de laatste keer dat dit geheim bekeken kon worden.',
+        'Dit secret kan nog 2 keer bekeken worden.',
+        'Dit secret kan nog 1 keer bekeken worden.',
+        'Dit was de laatste keer dat dit secret bekeken kon worden.',
     ]) {
         // Leaving first, because going to the same page with another # does not load it again.
         await page.goto('/');

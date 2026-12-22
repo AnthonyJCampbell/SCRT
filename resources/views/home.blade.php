@@ -20,7 +20,7 @@
             <textarea
                 id="secret"
                 rows="5"
-                placeholder="{{ __('Paste the password or the text that you want to share…') }}"
+                placeholder="{{ __('Type the password or the text that you want to share…') }}"
                 aria-describedby="error"
                 autocomplete="off"
                 spellcheck="false"
@@ -30,10 +30,10 @@
             <div class="mt-6 mb-8 grid gap-6 md:grid-cols-[1fr_auto]">
                 <fieldset>
                     <legend>{{ __('Expires after') }}</legend>
-                    <div class="box grid grid-cols-6 p-0.75 md:flex">
+                    <div class="box grid grid-cols-5 p-0.75">
                         @foreach (Lifetime::cases() as $lifetime)
                             {{-- With forced colours, such as in Windows high contrast, the outline replaces the yellow. --}}
-                            <label class="relative col-span-2 flex min-h-11 grow items-center justify-center rounded-[0.3125rem] px-2.5 text-[0.9375rem] whitespace-nowrap nth-[n+4]:col-span-3 has-checked:bg-yellow has-checked:font-semibold has-checked:text-black forced-colors:has-checked:outline-2 forced-colors:has-checked:-outline-offset-2">
+                            <label class="relative flex min-h-11 items-center justify-center rounded-[0.3125rem] text-[0.9375rem] has-checked:bg-yellow has-checked:font-semibold has-checked:text-black forced-colors:has-checked:outline-2 forced-colors:has-checked:-outline-offset-2">
                                 {{-- Invisible, but it covers the whole label and shows the focus. --}}
                                 <input
                                     type="radio"
@@ -49,38 +49,17 @@
                 </fieldset>
                 <div>
                     <label for="views">{{ __('Max. number of views') }}</label>
-                    <div class="relative">
-                        <input
-                            id="views"
-                            type="number"
-                            name="views"
-                            value="1"
-                            min="1"
-                            max="10"
-                            required
-                            class="h-13 appearance-[textfield] pr-12 [&::-webkit-inner-spin-button]:appearance-none"
-                            aria-describedby="error"
-                        >
-                        <button
-                            type="button"
-                            popovertarget="views-choices"
-                            aria-label="{{ __('Choose a number') }}"
-                            class="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center rounded-lg"
-                        >
-                            <x-icon name="chevron-down" />
-                        </button>
-                    </div>
-                    <div id="views-choices" popover class="box grid-cols-5 p-1 text-ink open:grid">
-                        @foreach (range(1, 10) as $number)
-                            <button
-                                type="button"
-                                value="{{ $number }}"
-                                popovertarget="views-choices"
-                                popovertargetaction="hide"
-                                class="size-11 cursor-pointer rounded-[0.3125rem] hover:bg-yellow hover:text-black"
-                            >{{ $number }}</button>
-                        @endforeach
-                    </div>
+                    <input
+                        id="views"
+                        type="number"
+                        name="views"
+                        value="1"
+                        min="1"
+                        max="9999"
+                        required
+                        class="h-13"
+                        aria-describedby="error"
+                    >
                 </div>
             </div>
 
@@ -88,7 +67,7 @@
                 class="not-empty:mb-4"
                 data-empty="{{ __('Enter a secret first.') }}"
                 data-too-long="{{ __('Your secret is too long. It can be at most 5,000 characters.') }}"
-                data-wrong-number="{{ __('Choose a number from 1 to 10.') }}"
+                data-wrong-number="{{ __('Choose a whole number from 1 to 9,999.') }}"
                 data-failed="{{ __('Creating the link failed. Please try again.') }}"
                 data-unsupported="{{ __('Your browser is too old for SCRT. Update it or use another browser.') }}"
             />

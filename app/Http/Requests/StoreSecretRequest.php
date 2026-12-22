@@ -28,7 +28,8 @@ class StoreSecretRequest extends FormRequest
             'ciphertext' => ['required', 'string', 'alpha_dash:ascii', 'size:20024'],
             'iv' => ['required', 'string', 'alpha_dash:ascii', 'size:16'],
             'expires_in' => ['required', Rule::enum(Lifetime::class)],
-            'views' => ['required', 'integer:strict', 'between:1,10'],
+            // The maximum is only a technical ceiling: it fits the column and the field on the page.
+            'views' => ['required', 'integer:strict', 'between:1,9999'],
         ];
     }
 }

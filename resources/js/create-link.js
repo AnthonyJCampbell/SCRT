@@ -9,7 +9,6 @@ export function startCreateLink() {
     const form = create.querySelector('form');
     const secretField = document.getElementById('secret');
     const viewsField = document.getElementById('views');
-    const viewsChoices = document.getElementById('views-choices');
     const createButton = document.getElementById('create');
     const error = document.getElementById('error');
     const result = document.getElementById('result');
@@ -66,15 +65,6 @@ export function startCreateLink() {
     // The second click of a double click may come after the link is there, and would hide it again.
     createButton.addEventListener('click', (event) => {
         if (event.detail > 1) event.preventDefault();
-    });
-
-    viewsChoices.addEventListener('click', ({ target }) => {
-        if (!target.value) return;
-        viewsField.value = target.value;
-        viewsField.focus();
-    });
-    viewsChoices.addEventListener('focusout', ({ relatedTarget }) => {
-        if (relatedTarget && !viewsChoices.contains(relatedTarget)) viewsChoices.hidePopover();
     });
 
     startCopyButton(() => linkText.textContent);

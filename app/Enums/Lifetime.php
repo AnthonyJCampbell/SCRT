@@ -18,10 +18,10 @@ enum Lifetime: string
     public function label(): string
     {
         return match ($this) {
-            self::OneHour => __('1 hour'),
-            self::OneDay => __('1 day'),
-            self::SevenDays => __('7 days'),
-            self::ThirtyDays => __('30 days'),
+            self::OneHour => __('1h'),
+            self::OneDay => __('24h'),
+            self::SevenDays => __('7d'),
+            self::ThirtyDays => __('30d'),
             self::Never => __('Never'),
         };
     }
