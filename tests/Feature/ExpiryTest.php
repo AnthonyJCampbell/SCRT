@@ -120,6 +120,16 @@ it('4.5 runs that clean-up at least every hour, at any time of day', function ()
     }
 });
 
+// The start page says that we keep a secret until the link expires, so an hour late is too late.
+it('4.5 runs that clean-up every minute', function () {
+    Artisan::call('schedule:list'); // Loads the schedule.
+
+    $event = collect(app(Schedule::class)->events())
+        ->first(fn ($event) => str_contains((string) $event->command, 'secrets:delete-expired'));
+
+    expect($event?->expression)->toBe('* * * * *');
+});
+
 it('4.6 keeps a link that never expires until its last view, and then deletes it', function () {
     $id = $this->postJson('/secrets', locked(['expires_in' => 'never', 'views' => 2]))
         ->assertCreated()->json('id');
