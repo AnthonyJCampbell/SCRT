@@ -1,6 +1,7 @@
 @use('App\Enums\Lifetime')
 
 <x-layout>
+    <x-demo-notice />
     <section id="create-link">
         <h1>{{ __('Create a secret') }}</h1>
         <x-lead>{{ __('Share passwords and sensitive text safely through a temporary, encrypted link.') }}</x-lead>
@@ -71,6 +72,7 @@
                 data-too-long="{{ __('Your secret is too long. It can be at most 5,000 characters.') }}"
                 data-wrong-number="{{ __('Choose a whole number from 1 to 9,999.') }}"
                 data-failed="{{ __('Creating the link failed. Please try again.') }}"
+                data-too-many="{{ __('You have made many links in a row. Try again in a minute.') }}"
                 data-unsupported="{{ __('Your browser is too old for SCRT. Update it or use another browser.') }}"
             />
             <x-button id="create" class="w-full">{{ __('Create share link') }}</x-button>

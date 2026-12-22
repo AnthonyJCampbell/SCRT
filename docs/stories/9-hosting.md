@@ -22,6 +22,11 @@ SQLite stays. That rules out platforms that wipe their disk at every update; the
 
 Everything needed to run SCRT is described in one file (`Dockerfile`), so it runs the same way at any hosting company and on a server of the client.
 
+## Going online by itself
+
+Every version that is merged goes online without extra work. The platform follows `main` and waits until all checks on GitHub have passed. One of those checks builds the hosted version, starts it and tries the limit on new links. If a check fails, the old version stays online.
+
 ## What happened
 
-Nothing yet.
+- **A hole found by a test:** to count visitors apart, the hosted version has to believe the platform about their address. The first version believed anyone, so a script could have pretended to be someone else and got around the limit. SCRT now only does so where a platform really stands in front of it.
+- **Found by the security review:** on a server of your own, a visitor could make up an address, because we read a header that only Railway protects. And an IPv6 connection has endless addresses, so the limit now counts the part that they share.

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -106,6 +107,9 @@ it('1.10 refuses a body that is not valid JSON', function () {
 });
 
 it('1.11 gives every secret an ID with at least 128 random bits', function () {
+    // Makes more links than one address may make in a minute, and the limit is not what is tested here.
+    $this->withoutMiddleware(ThrottleRequests::class);
+
     $ids = collect(range(1, 200))
         ->map(fn () => $this->postJson('/secrets', locked())->assertCreated()->json('id'));
 

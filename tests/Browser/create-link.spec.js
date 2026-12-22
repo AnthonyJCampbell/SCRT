@@ -167,6 +167,33 @@ for (const [name, fail] of [
     );
 }
 
+// The browser logs the refusal as a console error, so this uses the test without that check.
+testAllowingConsoleErrors(
+    '6.6 says to try again in a minute and keeps the text and choices',
+    async ({ page }) => {
+        await page.route('**/secrets', (route) =>
+            route.fulfill({
+                status: 429,
+                headers: { 'Retry-After': '60' },
+                json: { message: 'Too Many Attempts.' },
+            }),
+        );
+        await secretField(page).fill('hunter2');
+        await page.getByRole('radio', { name: '7d' }).check();
+        await page.getByLabel('Max. keer te bekijken', { exact: true }).fill('3');
+
+        await makeButton(page).click();
+
+        await expect(page.getByRole('alert')).toHaveText(
+            'Je hebt veel links achter elkaar gemaakt. Probeer het over een minuut opnieuw.',
+        );
+        await expect(secretField(page)).toHaveValue('hunter2');
+        await expect(page.getByRole('radio', { name: '7d' })).toBeChecked();
+        await expect(page.getByLabel('Max. keer te bekijken', { exact: true })).toHaveValue('3');
+        await expect(linkField(page)).toBeHidden();
+    },
+);
+
 test('1.5 works with only a keyboard', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 

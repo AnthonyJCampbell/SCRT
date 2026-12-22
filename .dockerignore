@@ -1,0 +1,18 @@
+# Keep local settings, data and installed packages out of the image.
+.git
+.github
+.claude
+.env
+.env.*
+node_modules
+vendor
+public/build
+public/hot
+bootstrap/cache/*.php
+database/*.sqlite
+storage/logs/*.log
+storage/framework/views/*.php
+test-results
+playwright-report
+tests
+docs

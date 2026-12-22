@@ -1,0 +1,25 @@
+# The web server inside the image. HTTPS is handled by whatever sits in front of it.
+{
+	admin off
+	auto_https off
+	frankenphp
+
+	# There is no access log. This also keeps the request, with the visitor's IP address, out of errors.
+	log default {
+		format filter {
+			request delete
+		}
+	}
+}
+
+:{$PORT:8080} {
+	# SCRT reads the visitor's address from X-Forwarded-For. A platform that puts it somewhere else, such
+	# as Railway in X-Real-IP, needs SCRT_ADDRESS_HEADER. Only set it when the platform replaces what a
+	# visitor sends in that header. Otherwise anyone can make up an address.
+	@address header {$SCRT_ADDRESS_HEADER:X-Forwarded-For} *
+	request_header @address X-Forwarded-For {header.{$SCRT_ADDRESS_HEADER:X-Forwarded-For}}
+
+	root * /app/public
+	encode zstd br gzip
+	php_server
+}
