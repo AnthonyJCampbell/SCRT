@@ -2,16 +2,16 @@
 
 > As a user, I want to set how long my link stays valid, so that it isn't available forever.
 
-**Status:** planned · **Version:** v0.2.0
+**Status:** built and reviewed · **Version:** v0.2.0
 
 ## Acceptance criteria
 
-- [ ] **4.1** I can choose 1 hour, 1 day, 7 days, 30 days or **Nooit** (never). Without a choice it is 1 day. *(browser)*
-- [ ] **4.2** The server refuses any other value and stores nothing. *(server)*
-- [ ] **4.3** With the link, I see until when it works, or that it doesn't expire. *(browser)*
-- [ ] **4.4** Up to that moment the link works. From that moment the server refuses it, with the same answer as for a used link, and deletes the secret. *(server)*
-- [ ] **4.5** An expired secret that nobody opens is deleted within an hour. *(server)*
-- [ ] **4.6** A link that never expires keeps working until its last view, and is then deleted like any other. *(server)*
+- [x] **4.1** I can choose 1 hour, 1 day, 7 days, 30 days or **Nooit** (never). Without a choice it is 1 day. *(browser)*
+- [x] **4.2** The server refuses any other value and stores nothing. *(server)*
+- [x] **4.3** With the link, I see until when it works, or that it doesn't expire. *(browser)*
+- [x] **4.4** Up to that moment the link works. From that moment the server refuses it, with the same answer as for a used link, and deletes the secret. *(server)*
+- [x] **4.5** An expired secret that nobody opens is deleted within a minute. *(server)*
+- [x] **4.6** A link that never expires keeps working until its last view, and is then deleted like any other. *(server)*
 
 ## Our thinking
 
@@ -19,4 +19,5 @@
 
 ## What happened
 
-Nothing yet.
+- **Security:** no way found to open a link after it had expired, not even at the exact moment.
+- **Keeping our word:** the page says we keep a secret until the link expires, but the first version cleaned up once an hour. An unopened secret could stay an hour longer than promised. The clean-up now runs every minute.

@@ -13,7 +13,8 @@
 }
 
 @layer base {
-    input,
+    input:not([type='radio']),
+    select,
     textarea {
         @apply block w-full rounded-lg border border-line bg-surface p-3 font-mono;
     }

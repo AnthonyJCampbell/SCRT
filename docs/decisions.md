@@ -23,7 +23,7 @@ What we chose, why, and what it costs. Newest last.
 ## 4. No accounts, and no data about visitors
 
 - **Why:** what we don't store can't leak. Laravel's standard setup saves every visitor's IP address in a session table, so we don't use sessions at all. No page sets a cookie.
-- **Cost:** a sender can't see or withdraw the links they made.
+- **Cost:** a sender can't withdraw a link they made.
 
 ## 5. Nothing from other websites
 
@@ -65,5 +65,5 @@ What we chose, why, and what it costs. Newest last.
 - A laptop or browser extension that is already compromised.
 - A hacked server that sends altered code to the browser.
 - A copied secret that stays in the clipboard history.
-- Someone who uses the same computer and finds the link in the browser history before it has been viewed.
+- Someone who uses the same computer and finds the link in the browser history while there are views left.
 - A web server that logs IP addresses. SCRT itself stores none, but whoever hosts it has to switch that off.

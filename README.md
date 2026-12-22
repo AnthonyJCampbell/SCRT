@@ -1,10 +1,10 @@
 # SCRT
 
-Share a password through a link that works once.
+Share a password through a link that disappears after use.
 
 Your browser locks the secret before it leaves your computer. The server only keeps the locked version, and the key travels inside the link, so whoever runs the server can't read your secret.
 
-> **Where we are:** you can turn a secret into a link, and whoever opens it can view the secret once. After that it is deleted. Next: choosing when a link expires and how often it works. See the [roadmap](docs/roadmap.md).
+> **Where we are:** you can share a secret through a link, choose when that link expires (1 hour to 30 days, or never) and how often it works (1 to 10 times). After the last view or the expiry time, the secret is deleted. See the [roadmap](docs/roadmap.md).
 
 ## Run it
 
@@ -12,10 +12,12 @@ You need PHP 8.5, Composer and Node 26.
 
 ```sh
 composer run setup   # install everything, create the database, build the page
-composer run dev     # start on http://localhost:8000
+composer run dev     # start on http://localhost:8000, including the clean-up of expired secrets
 ```
 
 The first setup can take a few minutes.
+
+On a server, `php artisan schedule:run` has to run every minute. It deletes expired secrets that nobody opens; the links themselves stop working on time without it.
 
 The app itself is in Dutch.
 

@@ -12,21 +12,23 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 | 12:00 | 12:35 | Setup |
 | 12:35 | 13:00 | Acceptance criteria, separate pipeline checks |
 | 13:00 | 13:30 | Story 1, built by the agents on their own during the lunch break |
-| 13:30 | | Testing and merging story 1, then stories 2 and 3 |
+| 13:30 | 14:33 | Testing and merging story 1, then stories 2 and 3 |
+| 14:33 | 14:50 | Stories 4 and 5, and designs for the visual polish |
 
 ### Person and agents
 
 Measured from the timestamps in the session log, in minutes.
 
-| Part | Person | Agents |
+| Part | Agents working | Only the person |
 |---|---|---|
-| Requirements and approach | 21 | 8 |
-| Setup, criteria and pipeline | 13 | 47 |
-| Story 1: tests, code, reviews, fixes | 0 | 30 |
-| Story 1: testing by hand, questions, merging | 7 | 1 |
+| Requirements and approach | 8 | 21 |
+| Setup, criteria and pipeline | 47 | 13 |
+| Story 1 | 30 | 0 |
+| Story 1: testing by hand, questions, merging | 1 | 7 |
+| Stories 2 and 3 | 49 | 2 |
 
-- **Person** is the time between an answer from the agents and the next message: reading, testing, deciding and typing. It is a minimum, because reading and testing also happen while the agents work.
-- **Agents** is the time from a message to the finished answer. It includes running the tests on a laptop and waiting for GitHub. Agents that work at the same time count once.
+- **Agents working** is the time in which at least one agent was busy. It includes running the tests on a laptop and waiting for GitHub. Agents that work at the same time count once.
+- **Only the person** is the time in which no agent was busy. It is not all the work of the person: from stories 2 and 3 on, testing by hand, reading reviews and deciding happened while the agents went on.
 
 ## 11:30 Thinking first
 
@@ -66,3 +68,10 @@ Measured from the timestamps in the session log, in minutes.
 - **Visible:** what the reviewers report, and what is done with it, is now posted on the pull request.
 - **Went wrong:** writing the tests took 4 minutes, running them 18. Browser tests for a page that didn't exist yet each waited 30 seconds for a button. They now give up after 5, every agent has a time limit, and the PM gets a signal when a step takes too long.
 - **Overlap:** the tests for stories 4 and 5 were written while stories 2 and 3 were being built.
+- **Found by hand:** a used link still showed the button, and the reviewers had not questioned it. Such a link now shows a clear page as soon as it opens. All 11 manual steps pass.
+- **Released:** `v0.1.0`, with everything that is required.
+
+## 14:34 Stories 4 and 5
+
+- **Faster:** building took 5 minutes, because the tests were already written and checked. Two of those tests turned out to be wrong; the builder reported them instead of working around them.
+- **In the meantime:** three designs for the visual polish and the criteria for switching language were prepared while the code was being built.
