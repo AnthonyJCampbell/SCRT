@@ -3,7 +3,7 @@
 | Step | Version | Status |
 |---|---|---|
 | Setup: app, database, tests, automatic checks, agents | | Done |
-| [Story 1: create a link](stories/1-create-a-link.md) | v0.1.0 | Next |
+| [Story 1: create a link](stories/1-create-a-link.md) | v0.1.0 | Done |
 | [Story 2: view the secret](stories/2-view-the-secret.md) | v0.1.0 | Planned |
 | [Story 3: delete after viewing](stories/3-delete-after-viewing.md) | v0.1.0 | Planned |
 | [Story 4: choose when a link expires](stories/4-expiry.md) | v0.2.0 | Planned |
