@@ -22,4 +22,16 @@ class SecretController
 
         return response()->json(['id' => $id], 201);
     }
+
+    public function open(string $id): JsonResponse
+    {
+        // Reading and deleting in one statement, so that two visitors can never both get the secret.
+        // It changes data, so it has to run on the write connection.
+        $secret = DB::selectOne('delete from secrets where id = ? returning ciphertext, iv', [$id], useReadPdo: false);
+
+        // The same answer for a used link and one that never existed.
+        abort_if($secret === null, 404);
+
+        return response()->json($secret);
+    }
 }

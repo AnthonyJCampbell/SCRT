@@ -1,6 +1,6 @@
 <x-layout>
     <h1 class="text-4xl font-bold tracking-tight">{{ __('Share a secret') }}</h1>
-    <p class="mt-3 text-lg text-muted">{{ __('Send a password through a link.') }}</p>
+    <p class="mt-3 text-lg text-muted">{{ __('Send a password through a link that works once.') }}</p>
 
     <noscript>
         <p class="mt-10 text-danger">{{ __('Turn on JavaScript to create a link.') }}</p>
@@ -33,7 +33,7 @@
             data-unsupported="{{ __('Your browser is too old for SCRT. Update it or use another browser.') }}"
         ></p>
         <x-button id="create" class="mt-4">{{ __('Create link') }}</x-button>
-        <p class="mt-4 text-sm text-muted">{{ __('End-to-end encrypted. Your secret is encrypted in your browser. Our server only receives the encrypted version, never the key.') }}</p>
+        <p class="mt-4 text-sm text-muted">{{ __('End-to-end encrypted. Your secret is encrypted in your browser. Our server only receives the encrypted version, never the key.') }} {{ __('We keep the encrypted version until the secret is viewed.') }}</p>
     </form>
 
     <div id="result" class="mt-10" hidden>
