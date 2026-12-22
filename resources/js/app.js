@@ -1,1 +1,4 @@
-// Entry point for the browser code. Story 1 adds the encryption.
+import { startCreateLink } from './create-link.js';
+
+// Every page loads this file, but only the start page has the form.
+if (document.getElementById('create-link')) startCreateLink();
