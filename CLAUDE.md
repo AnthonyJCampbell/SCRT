@@ -34,10 +34,13 @@ The main chat is the project manager (PM). It follows the `build-story` skill, d
 - Test names are plain sentences. A test that proves an acceptance criterion starts with its number, such as `1.8 refuses a secret that is too large`.
 - The app speaks Dutch. Write text in the code as English inside `__('...')` and put the Dutch in `lang/nl.json`.
 
-## Commits and pull requests
+## Branches, commits and pull requests
 
+- A branch is named `type/what-it-does`, in lowercase with hyphens:
+  - `story/1-create-a-link`: a story, named after its page in `docs/stories/`. Stories that share a branch: `story/2-3-view-and-delete`.
+  - `fix/`, `docs/` or `chore/` for a repair, documents only, or tooling, such as `fix/copy-button-in-firefox`.
 - A commit does one thing. Its title says what changed, its body says why, unless the title already makes that clear.
-- A pull request's title and first section become the merge message on `main`, so they must make sense on their own: `#2 Story 1: create a link that only the recipient can read`.
+- A pull request's title and first section become the merge message on `main`, so they must make sense on their own: `#3 Story 1: create a link that only the recipient can read`.
 
 ## Writing for the user
 

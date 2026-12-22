@@ -11,7 +11,7 @@ One story, or group of stories that ship together, is one branch and one pull re
 
 ## 1. Build
 
-1. Make a branch from an up-to-date `main`. Read the story page in `docs/stories/`. If something in it can be read in two ways that matter, ask the user now.
+1. Make a branch from an up-to-date `main`, named as `CLAUDE.md` describes. Read the story page in `docs/stories/`. If something in it can be read in two ways that matter, ask the user now.
 2. `test-writer` writes the failing tests and commits them.
 3. Check that every acceptance criterion has a test and that they fail for the right reason.
 4. `builder` makes them pass. Use Opus for encryption and deletion, Sonnet for the rest.
