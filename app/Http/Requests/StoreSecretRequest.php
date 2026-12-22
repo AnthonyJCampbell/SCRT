@@ -2,8 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Lifetime;
 use Illuminate\Foundation\Http\Attributes\FailOnUnknownFields;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 
 /**
  * Checks the data before the controller runs. Laravel answers with status 422 when a rule fails.
@@ -12,9 +15,9 @@ use Illuminate\Foundation\Http\FormRequest;
 class StoreSecretRequest extends FormRequest
 {
     /**
-     * Both fields are base64url: letters, digits, - and _, which is what "alpha_dash:ascii" allows.
+     * The ciphertext and the iv are base64url: letters, digits, - and _, which is what "alpha_dash:ascii" allows.
      *
-     * @return array<string, list<string>>
+     * @return array<string, list<string|Enum>>
      */
     public function rules(): array
     {
@@ -24,6 +27,8 @@ class StoreSecretRequest extends FormRequest
             // Base64url writes every 3 bytes as 4 characters, which makes 20,024.
             'ciphertext' => ['required', 'string', 'alpha_dash:ascii', 'size:20024'],
             'iv' => ['required', 'string', 'alpha_dash:ascii', 'size:16'],
+            'expires_in' => ['required', Rule::enum(Lifetime::class)],
+            'views' => ['required', 'integer:strict', 'between:1,10'],
         ];
     }
 }

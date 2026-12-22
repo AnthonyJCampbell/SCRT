@@ -10,6 +10,7 @@ export function startShowSecret() {
     const result = document.getElementById('result');
     const heading = document.getElementById('secret-heading');
     const secretText = document.getElementById('secret-text');
+    const viewsLeft = document.getElementById('views-left');
     const status = document.getElementById('status');
 
     let leaving; // Cancels the running request when the visitor leaves the page.
@@ -21,7 +22,7 @@ export function startShowSecret() {
 
         error.textContent = '';
 
-        // Everything we can check comes first, because the server deletes the secret when it answers.
+        // Everything we can check comes first, because the server counts a view when it answers.
         if (!isSupported()) {
             error.textContent = error.dataset.unsupported;
             return;
@@ -50,7 +51,7 @@ export function startShowSecret() {
             problem = 'damaged'; // From here on, only a wrong key can be the cause.
             const secret = await unlock(locked, key);
             leaving.signal.throwIfAborted();
-            show(secret);
+            show(secret, locked.views_left);
         } catch {
             // After leaving, the message for the return is the right one.
             if (!leaving.signal.aborted) error.textContent = error.dataset[problem];
@@ -66,7 +67,7 @@ export function startShowSecret() {
         const waiting = showButton.ariaDisabled === 'true';
         if (result.hidden && !waiting) return;
 
-        // The server may already have deleted the secret, so a cancelled request counts as wiped too.
+        // The server may already have counted this view, so a cancelled request counts as wiped too.
         leaving.abort();
         secretText.textContent = '';
         result.hidden = true;
@@ -82,14 +83,16 @@ export function startShowSecret() {
         );
     });
 
-    function show(secret) {
+    function show(secret, count) {
         secretText.textContent = secret;
+        viewsLeft.textContent =
+            count > 0 ? viewsLeft.dataset.some.replace(':count', count) : viewsLeft.dataset.none;
         result.hidden = false;
         showButton.hidden = true;
         // Moving the focus tells a screen reader that the secret is there, without reading it out loud.
         heading.focus();
         // Takes the key out of the address bar and away from the back button. The browser's own list of
-        // visited pages can still hold the full link, but that link no longer works.
+        // visited pages can still hold the full link, which works as long as there are views left.
         history.replaceState(null, '', location.pathname);
     }
 

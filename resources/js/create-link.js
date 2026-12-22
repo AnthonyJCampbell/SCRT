@@ -11,6 +11,7 @@ export function startCreateLink() {
     const error = document.getElementById('error');
     const result = document.getElementById('result');
     const linkField = document.getElementById('link');
+    const expiry = document.getElementById('expiry');
     const status = document.getElementById('status');
 
     form.addEventListener('submit', async (event) => {
@@ -36,7 +37,14 @@ export function startCreateLink() {
 
         setBusy(true);
         try {
-            linkField.value = await createLink(secret);
+            const { link, expiresAt } = await createLink(secret, {
+                expires_in: form.elements.expires_in.value,
+                views: Number(form.elements.views.value),
+            });
+            linkField.value = link;
+            expiry.textContent = expiresAt
+                ? expiry.dataset.until.replace(':moment', formatMoment(expiresAt))
+                : expiry.dataset.never;
             secretField.value = '';
             result.hidden = false;
             // Moving the focus makes a screen reader read the link out.
@@ -69,7 +77,17 @@ export function startCreateLink() {
     }
 }
 
-async function createLink(secret) {
+// In the language of the page and the time zone of the visitor.
+function formatMoment(moment) {
+    const format = new Intl.DateTimeFormat(document.documentElement.lang, {
+        dateStyle: 'long',
+        timeStyle: 'short',
+    });
+
+    return format.format(new Date(moment));
+}
+
+async function createLink(secret, limits) {
     const { ciphertext, iv, key } = await lock(secret);
 
     // No CSRF token needed: Laravel accepts the Sec-Fetch-Site header, with which the browser itself
@@ -78,13 +96,13 @@ async function createLink(secret) {
         method: 'POST',
         // Without "Accept", Laravel answers a refusal with a redirect instead of an error.
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ ciphertext, iv }), // Never add the key here.
+        body: JSON.stringify({ ciphertext, iv, ...limits }), // Never add the key here.
         signal: AbortSignal.timeout(TIME_LIMIT),
     });
     if (!response.ok) throw new Error(`The server answered with status ${response.status}`);
 
-    const { id } = await response.json();
+    const { id, expires_at: expiresAt } = await response.json();
 
     // A browser never sends the part after the # to a server.
-    return `${location.origin}/s/${id}#${key}`;
+    return { link: `${location.origin}/s/${id}#${key}`, expiresAt };
 }

@@ -43,7 +43,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently --names server,assets \"php artisan serve\" \"npm run dev\""
+            "npx concurrently --names server,assets,schedule \"php artisan serve\" \"npm run dev\" \"php artisan schedule:work\""
         ],
         "lint": [
             "@lint:style",
