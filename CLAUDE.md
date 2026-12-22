@@ -40,7 +40,8 @@ The main chat is the project manager (PM). It follows the `build-story` skill, d
   - `story/1-create-a-link`: a story, named after its page in `docs/stories/`. Stories that share a branch: `story/2-3-view-and-delete`.
   - `fix/`, `docs/` or `chore/` for a repair, documents only, or tooling, such as `fix/copy-button-in-firefox`.
 - A commit does one thing. Its title says what changed, its body says why, unless the title already makes that clear.
-- A pull request's title and first section become the merge message on `main`, so they must make sense on their own: `#3 Story 1: create a link that only the recipient can read`.
+- A pull request's title is short, professional and says what was done, starting with a verb: `Split pipeline checks into separate jobs`, or for a story `Story 1: Create encrypted share links`.
+- That title, with the number in front, and the first section become the merge message on `main`, so they must make sense on their own.
 
 ## Writing for the user
 
