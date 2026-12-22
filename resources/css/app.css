@@ -44,8 +44,13 @@
         @apply box block w-full px-3.5 py-3 placeholder:text-muted;
     }
 
-    :focus-visible {
+    /* Not for a heading or message that only gets the focus so that a screen reader reads it. */
+    :focus-visible:not([tabindex='-1']) {
         outline: 3px solid white;
         outline-offset: 3px;
+    }
+
+    [tabindex='-1'] {
+        outline: none;
     }
 }
