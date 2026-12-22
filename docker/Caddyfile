@@ -1,0 +1,23 @@
+# The web server inside the image. HTTPS is handled by whatever sits in front of it.
+{
+	admin off
+	auto_https off
+	frankenphp
+
+	# There is no access log. This also keeps the request, with the visitor's IP address, out of errors.
+	log default {
+		format filter {
+			request delete
+		}
+	}
+}
+
+:{$PORT:8080} {
+	# Some platforms, such as Railway, name the visitor in X-Real-IP. SCRT reads the usual header.
+	@platform header X-Real-IP *
+	request_header @platform X-Forwarded-For {header.X-Real-IP}
+
+	root * /app/public
+	encode zstd br gzip
+	php_server
+}

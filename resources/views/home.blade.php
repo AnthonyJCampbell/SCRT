@@ -1,6 +1,7 @@
 @use('App\Enums\Lifetime')
 
 <x-layout>
+    <x-demo-notice />
     <section id="create-link">
         <h1>{{ __('Create a secret') }}</h1>
         <x-lead>{{ __('Share passwords and sensitive text safely through a temporary, encrypted link.') }}</x-lead>

@@ -32,7 +32,17 @@ The first setup can take a few minutes. The app itself is in Dutch.
 
 Nothing is loaded from other websites, and SCRT sets no cookies and stores nothing about visitors. What it can't protect against is listed at the end of the [decisions](docs/decisions.md).
 
-On a server, use HTTPS and let `php artisan schedule:run` run every minute.
+The image below does everything a server needs. Without it: use HTTPS, run `php artisan schedule:run` every minute and set `CACHE_LIMITER=apc`.
+
+## Host it
+
+`Dockerfile` builds an image that runs on a hosting platform or on your own server. It serves HTTP; put HTTPS in front of it, and let nobody reach it directly.
+
+- `APP_KEY` (required): make one with `php artisan key:generate --show`, and keep it secret.
+- `SCRT_DEMO=true`: says on the start page that this is a demo.
+- `SCRT_BEHIND_PLATFORM=false`: only if nothing stands in front of it. Otherwise SCRT believes what the platform says about a visitor's address.
+- `PORT`: where it listens, 8080 unless set.
+- A volume on `/data`, so secrets survive an update.
 
 ## Check it
 

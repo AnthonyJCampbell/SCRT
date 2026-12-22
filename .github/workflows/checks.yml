@@ -111,6 +111,41 @@ jobs:
       - run: npm audit
         if: always()
 
+  hosting-image:
+    name: 'Build: hosting image'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - run: docker build --tag scrt .
+      # Port 9000 is not the default, so this also shows that PORT is followed.
+      - name: Start it with a temporary key
+        run: >
+          docker run --detach --name scrt --publish 8080:9000 --env PORT=9000
+          --env APP_KEY="base64:$(openssl rand -base64 32)" --volume scrt:/data scrt
+      - name: The start page and its stylesheet load
+        run: |
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors --output page.html http://localhost:8080/
+          grep --quiet '<html lang="nl">' page.html
+          stylesheet=$(grep --only-matching '/build/assets/[^"]*\.css' page.html | head --lines 1)
+          test -n "$stylesheet"
+          curl --fail --silent --show-error --output /dev/null "http://localhost:8080$stylesheet"
+      # Only here does the limit count for real, because it needs memory that all requests share.
+      # An empty request is refused with 422, but it does count. The addresses are made up.
+      - name: The limit on new links counts per visitor and leaves no address in the log
+        run: |
+          press() {
+            curl --silent --output /dev/null --write-out '%{http_code}' --request POST \
+              --header 'Accept: application/json' --header 'Sec-Fetch-Site: same-origin' \
+              --header "X-Real-IP: $1" http://localhost:8080/secrets
+          }
+          for time in $(seq 30); do test "$(press 203.0.113.1)" = 422; done
+          test "$(press 203.0.113.1)" = 429
+          test "$(press 203.0.113.2)" = 422
+          ! docker logs scrt 2>&1 | grep '203\.0\.113'
+      - run: docker logs scrt
+        if: failure()
+
   # One result to require on GitHub. It always runs, because GitHub counts a skipped check as passed.
   checks:
     name: checks
@@ -122,6 +157,7 @@ jobs:
       - javascript-tests
       - browser-tests
       - packages
+      - hosting-image
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

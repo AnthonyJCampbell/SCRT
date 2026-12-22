@@ -6,4 +6,8 @@ return [
     // that no address is ever written to disk. "array" forgets everything after each request, unless
     // one process keeps running, so a server needs "apc".
     'limiter' => env('CACHE_LIMITER', 'array'),
+
+    'stores' => [
+        'apc' => ['driver' => 'apc'],
+    ],
 ];
