@@ -4,7 +4,7 @@ Share a password through a link that works once.
 
 Your browser locks the secret before it leaves your computer. The server only keeps the locked version, and the key travels inside the link, so whoever runs the server can't read your secret.
 
-> **Where we are:** the foundation is in place, but you can't share a secret yet. That comes next, in stories 1 to 3. See the [roadmap](docs/roadmap.md).
+> **Where we are:** you can turn a secret into a link. Opening that link comes next, in stories 2 and 3, so for now it leads to a "page not found". See the [roadmap](docs/roadmap.md).
 
 ## Run it
 
@@ -28,8 +28,8 @@ composer run check                # code style, common mistakes and all tests
 
 | Tests | What they are for |
 |---|---|
-| `tests/Feature` | The server: pages, security headers, what the database stores |
-| `tests/Encryption` | Locking and unlocking a secret (starts with story 1) |
+| `tests/Feature` | The server: what it accepts, refuses, stores and logs |
+| `tests/Encryption` | Locking a secret and opening it again, also with a wrong key or changed data |
 | `tests/Browser` | What a visitor sees, whether everyone can use it, and that no other website is contacted |
 
 ## Read more

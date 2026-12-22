@@ -59,3 +59,4 @@ What we chose, why, and what it costs. Newest last.
 - A laptop or browser extension that is already compromised.
 - A hacked server that sends altered code to the browser.
 - A copied secret that stays in the clipboard history.
+- Someone with access to the database who wants to know how long a secret is. They can see its length, not what it says.

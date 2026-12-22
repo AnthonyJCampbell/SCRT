@@ -16,6 +16,9 @@ return [
 
             // By default SQLite leaves deleted data in the file. This overwrites it with zeros.
             'pragmas' => ['secure_delete' => 'on'],
+
+            // When a query fails, Laravel logs it with its values. This leaves the values out, because they are secrets.
+            'mask_bindings_in_exception_messages' => true,
         ],
     ],
 ];

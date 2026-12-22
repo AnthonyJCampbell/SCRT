@@ -10,7 +10,8 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 |---|---|---|
 | 11:30 | 12:00 | Requirements, approach, how to work with the agents |
 | 12:00 | 12:35 | Setup |
-| 12:35 | | Acceptance criteria, then story 1 |
+| 12:35 | 13:05 | Acceptance criteria, separate pipeline checks |
+| 13:05 | 13:40 | Story 1, by the agents during the lunch break |
 
 ## 11:30 Thinking first
 
@@ -34,3 +35,10 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 - **Changed our minds:** stories 1 to 3 were going to be one pull request. Story 1 now goes first and 2 and 3 follow together, because smaller changes are easier to review well.
 - **Set aside:** limiting how many links can be made, without IP addresses or a captcha, needs its own thinking. It became story 6, with a low priority.
 - **Merging:** GitHub now refuses to merge into `main` when a check fails.
+- **Pipeline:** the checks are split by kind of problem, so the name of a red check says what is wrong.
+
+## 13:05 Story 1
+
+- **Who did what:** one agent wrote 66 tests before there was any code, another wrote the code, four reviewed it at the same time, and the builder fixed what the PM accepted. The PM read all code and tests in between.
+- **Worked well:** separate reviewers. The two most useful findings came from the accessibility review, not from the tests or the security review.
+- **Went wrong:** six deliberate mistakes went unnoticed by the tests. A green check says less than it seems, so breaking the code on purpose stays part of every review.
