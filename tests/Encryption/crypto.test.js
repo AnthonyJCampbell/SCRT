@@ -100,4 +100,11 @@ describe('opening a secret', () => {
 
         await expect(unlock(locked, key)).rejects.toThrow();
     });
+
+    it('1.8 keeps an invisible character (BOM) at the start', async () => {
+        const text = '\uFEFFhunter2';
+        const locked = await lock(text);
+
+        expect(await unlock(locked, locked.key)).toBe(text);
+    });
 });

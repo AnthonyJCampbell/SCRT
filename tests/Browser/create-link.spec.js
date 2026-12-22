@@ -241,8 +241,184 @@ test('1.6 removes the secret from the text field once the link is there', async 
     await expect(secretField(page)).toHaveValue('');
 });
 
+/** Holds back the server's answer until the test calls the returned function with what should happen. */
+async function holdAnswer(page) {
+    const { promise, resolve } = Promise.withResolvers();
+    await page.route('**/secrets', async (route) => (await promise)(route));
+
+    return resolve;
+}
+
+test('1.1 locks the text field while the link is being made', async ({ page }) => {
+    const answer = await holdAnswer(page);
+    await secretField(page).fill('hunter2');
+    await makeButton(page).click();
+
+    await expect(secretField(page)).not.toBeEditable();
+
+    answer((route) => route.continue());
+    await expect(linkField(page)).toBeVisible();
+    await expect(secretField(page)).toBeEditable();
+});
+
+testAllowingConsoleErrors('1.1 unlocks the text field after a failure', async ({ page }) => {
+    const answer = await holdAnswer(page);
+    await secretField(page).fill('hunter2');
+    await makeButton(page).click();
+    await expect(secretField(page)).not.toBeEditable();
+
+    answer((route) => route.abort());
+
+    await expect(secretField(page)).toBeEditable();
+});
+
+test('1.1 makes one link when the button is pressed again while waiting', async ({ page }) => {
+    const { requests } = recordRequests(page);
+    const answer = await holdAnswer(page);
+    await secretField(page).fill('hunter2');
+
+    await makeButton(page).press('Enter');
+    await makeButton(page).press('Enter');
+    // Forced, because Playwright otherwise waits until the button is available again.
+    await makeButton(page).click({ force: true });
+    answer((route) => route.continue());
+
+    await expect(linkField(page)).toBeVisible();
+    expect(requests.filter((request) => request.method() === 'POST')).toHaveLength(1);
+});
+
+test('1.1 keeps the link when the second click of a double click comes after it', async ({
+    page,
+}) => {
+    await secretField(page).fill('hunter2');
+    await makeButton(page).hover();
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(linkField(page)).toBeVisible();
+
+    await page.mouse.down({ clickCount: 2 });
+    await page.mouse.up({ clickCount: 2 });
+
+    await expect(linkField(page)).toBeVisible();
+    await expect(page.getByRole('alert')).toBeEmpty();
+});
+
+for (const [name, secret] of [
+    ['empty', ''],
+    ['too long', 'a'.repeat(5001)],
+]) {
+    test(`1.1 hides an earlier link when the next secret is ${name}`, async ({ page }) => {
+        await makeLink(page, 'hunter2');
+        await secretField(page).fill(secret);
+
+        await makeButton(page).click();
+
+        await expect(page.getByRole('alert')).not.toBeEmpty();
+        await expect(linkField(page)).toBeHidden();
+    });
+}
+
+test('1.2 gives the reason and does not claim success when copying fails', async ({ page }) => {
+    await makeLink(page, 'hunter2');
+    await page.evaluate(() => {
+        navigator.clipboard.writeText = () => Promise.reject(new Error('No permission'));
+    });
+
+    await copyButton(page).click();
+
+    await expect(page.getByRole('status')).toHaveText(
+        'Kopiëren is niet gelukt. Selecteer de link en kopieer hem zelf.',
+    );
+});
+
+testAllowingConsoleErrors(
+    '1.4 gives up after 10 seconds without an answer and allows another try',
+    async ({ page }) => {
+        await holdAnswer(page);
+        await secretField(page).fill('hunter2');
+
+        await makeButton(page).click();
+
+        await expect(page.getByRole('alert')).toHaveText(
+            'Het maken van de link is niet gelukt. Probeer het opnieuw.',
+            { timeout: 15_000 },
+        );
+        await expect(secretField(page)).toHaveValue('hunter2');
+
+        await page.unroute('**/secrets');
+        await makeButton(page).click();
+        await expect(linkField(page)).toHaveValue(/\/s\//);
+    },
+);
+
+for (const [name, removeFeature] of [
+    ['base64url', () => delete Uint8Array.prototype.toBase64],
+    ['encryption', () => Object.defineProperty(crypto, 'subtle', { value: undefined })],
+]) {
+    test(`1.4 tells a visitor whose browser has no ${name} to update it`, async ({ page }) => {
+        await page.addInitScript(removeFeature);
+        await page.reload();
+        await secretField(page).fill('hunter2');
+
+        await makeButton(page).click();
+
+        await expect(page.getByRole('alert')).toHaveText(
+            'Je browser is te oud voor SCRT. Werk hem bij of gebruik een andere browser.',
+        );
+        await expect(secretField(page)).toHaveValue('hunter2');
+    });
+}
+
+for (const [name, secret, message] of [
+    ['empty', '', 'Vul eerst een geheim in.'],
+    ['too long', 'a'.repeat(5001), 'Je geheim is te lang. Het mag hooguit 5.000 tekens zijn.'],
+]) {
+    test(`1.5 leads to the text field and its error when the secret is ${name}`, async ({
+        page,
+    }) => {
+        await secretField(page).fill(secret);
+        await makeButton(page).click();
+
+        await expect(secretField(page)).toBeFocused();
+        await expect(secretField(page)).toHaveAttribute('aria-invalid', 'true');
+        await expect(secretField(page)).toHaveAccessibleDescription(message);
+
+        await makeLink(page, 'hunter2');
+        await expect(secretField(page)).not.toHaveAttribute('aria-invalid', 'true');
+        await expect(secretField(page)).toHaveAccessibleDescription('');
+    });
+}
+
+test('1.5 says that the link is being made', async ({ page }) => {
+    const answer = await holdAnswer(page);
+    await secretField(page).fill('hunter2');
+    await makeButton(page).click();
+
+    await expect(page.getByRole('status')).toHaveText('Link wordt gemaakt…');
+
+    answer((route) => route.continue());
+    await expect(linkField(page)).toBeVisible();
+    await expect(page.getByRole('status')).toBeEmpty();
+});
+
+test('1.6 asks the browser not to keep or share what is in the fields', async ({ page }) => {
+    await expect(secretField(page)).toHaveAttribute('autocomplete', 'off');
+    await expect(secretField(page)).toHaveAttribute('spellcheck', 'false');
+    await expect(secretField(page)).toHaveAttribute('writingsuggestions', 'false');
+});
+
+test('1.6 asks the browser not to keep the link, because it holds the key', async ({ page }) => {
+    await makeLink(page, 'hunter2');
+
+    await expect(linkField(page)).toHaveAttribute('autocomplete', 'off');
+});
+
 test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
+
+    test('1.6 explains that JavaScript is needed', async ({ page }) => {
+        await expect(page.getByText('Zet JavaScript aan om een link te maken.')).toBeVisible();
+    });
 
     test('1.6 pressing the button does not send the secret', async ({ page }) => {
         const recorded = recordRequests(page);
