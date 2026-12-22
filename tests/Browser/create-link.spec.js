@@ -1,18 +1,10 @@
 import { test as testAllowingConsoleErrors } from '@playwright/test';
-import { expect, expectAccessible, test } from './support.js';
+import { expect, expectAccessible, makeLink, tabTo, test } from './support.js';
 
 const secretField = (page) => page.getByLabel('Geheim', { exact: true });
-const linkField = (page) => page.getByRole('textbox', { name: 'Link', exact: true });
-const makeButton = (page) => page.getByRole('button', { name: 'Maak link' });
+const linkField = (page) => page.locator('#link');
+const makeButton = (page) => page.getByRole('button', { name: 'Deellink aanmaken' });
 const copyButton = (page) => page.getByRole('button', { name: 'Kopieer link' });
-
-async function makeLink(page, secret) {
-    await secretField(page).fill(secret);
-    await makeButton(page).click();
-    await expect(linkField(page)).toHaveValue(/\/s\//);
-
-    return linkField(page).inputValue();
-}
 
 /** Splits a link into its parts, and fails when it doesn't have the agreed shape. */
 function readLink(link, baseURL) {
@@ -81,16 +73,6 @@ function disguises(data) {
     ];
 }
 
-/** Presses Tab until the element has the focus, as someone without a mouse would. */
-async function tabTo(page, element) {
-    for (let presses = 0; presses < 15; presses++) {
-        await page.keyboard.press('Tab');
-        if (await element.evaluate((node) => node === node.ownerDocument.activeElement)) return;
-    }
-
-    await expect(element, 'reachable with the Tab key').toBeFocused();
-}
-
 test.beforeEach(async ({ page }) => {
     await page.goto('/');
 });
@@ -107,7 +89,6 @@ for (const [name, secret] of [
         const link = await makeLink(page, secret);
 
         const { key } = readLink(link, baseURL);
-        await expect(linkField(page)).not.toBeEditable();
         expect(await open((await sent).postDataJSON(), key)).toBe(secret);
     });
 }
@@ -180,7 +161,7 @@ for (const [name, fail] of [
             await page.unroute('**/secrets');
             await makeButton(page).click();
 
-            await expect(linkField(page)).toHaveValue(/\/s\//);
+            await expect(linkField(page)).toHaveText(/\/s\//);
             await expect(page.getByText('Het maken van de link is niet gelukt')).toBeHidden();
         },
     );
@@ -193,7 +174,7 @@ test('1.5 works with only a keyboard', async ({ page, context }) => {
     await page.keyboard.type('hunter2');
     await tabTo(page, makeButton(page));
     await page.keyboard.press('Enter');
-    await expect(linkField(page)).toHaveValue(/\/s\//);
+    await expect(linkField(page)).toHaveText(/\/s\//);
     await tabTo(page, copyButton(page));
     await page.keyboard.press('Enter');
 
@@ -317,6 +298,7 @@ for (const [name, secret] of [
 ]) {
     test(`1.1 hides an earlier link when the next secret is ${name}`, async ({ page }) => {
         await makeLink(page, 'hunter2');
+        await page.getByRole('button', { name: 'Nieuw geheim' }).click();
         await secretField(page).fill(secret);
 
         await makeButton(page).click();
@@ -355,7 +337,7 @@ testAllowingConsoleErrors(
 
         await page.unroute('**/secrets');
         await makeButton(page).click();
-        await expect(linkField(page)).toHaveValue(/\/s\//);
+        await expect(linkField(page)).toHaveText(/\/s\//);
     },
 );
 
@@ -413,12 +395,6 @@ test('1.6 asks the browser not to keep or share what is in the fields', async ({
     await expect(secretField(page)).toHaveAttribute('autocomplete', 'off');
     await expect(secretField(page)).toHaveAttribute('spellcheck', 'false');
     await expect(secretField(page)).toHaveAttribute('writingsuggestions', 'false');
-});
-
-test('1.6 asks the browser not to keep the link, because it holds the key', async ({ page }) => {
-    await makeLink(page, 'hunter2');
-
-    await expect(linkField(page)).toHaveAttribute('autocomplete', 'off');
 });
 
 test.describe('without JavaScript', () => {

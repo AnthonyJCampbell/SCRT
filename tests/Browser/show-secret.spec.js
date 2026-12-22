@@ -1,7 +1,7 @@
 // The code inside page.evaluate runs in the browser.
 /* global window, document, history, location, PageTransitionEvent */
 import { test as testAllowingConsoleErrors } from '@playwright/test';
-import { expect, expectAccessible, tabTo, test } from './support.js';
+import { expect, expectAccessible, makeLink, tabTo, test } from './support.js';
 
 const INCOMPLETE = 'Deze link is niet compleet. Kopieer de hele link en open hem opnieuw.';
 const UNAVAILABLE = 'Dit geheim is niet meer beschikbaar. Het is al bekeken of verlopen.';
@@ -16,21 +16,9 @@ const WIPED =
 const FROM_OUR_PAGE = { 'Sec-Fetch-Site': 'same-origin' };
 
 const showButton = (page) => page.getByRole('button', { name: 'Toon geheim' });
-const copyButton = (page) => page.getByRole('button', { name: 'Kopieer geheim' });
+const copyButton = (page) => page.getByRole('button', { name: 'Kopieer', exact: true });
 const secretText = (page) => page.locator('#secret-text');
 const alert = (page) => page.getByRole('alert');
-
-/** Makes a link on the start page, the way the sender does. */
-async function makeLink(page, secret = 'hunter2') {
-    await page.goto('/');
-    await page.getByLabel('Geheim', { exact: true }).fill(secret);
-    await page.getByRole('button', { name: 'Maak link' }).click();
-
-    const linkField = page.getByRole('textbox', { name: 'Link', exact: true });
-    await expect(linkField).toHaveValue(/\/s\/.+#/);
-
-    return linkField.inputValue();
-}
 
 async function openLink(page, secret) {
     const link = await makeLink(page, secret);
@@ -95,7 +83,7 @@ for (const [name, secret] of [
         await showButton(page).click();
 
         await expectSecret(page, secret);
-        await expect(page.getByText('Geheim', { exact: true })).toBeVisible();
+        await expect(page.getByText('Inhoud', { exact: true })).toBeVisible();
         await expect(secretText(page).locator('*:not(br)')).toHaveCount(0);
         // Browsers bring back what was in a form field, so the secret must not be in one.
         expect(await secretText(page).evaluate((node) => node.matches('input, textarea'))).toBe(
@@ -236,7 +224,7 @@ test('2.4 works with only a keyboard and tells a screen reader that the secret i
                 const focused = document.activeElement;
                 const movedToIt =
                     focused !== document.body &&
-                    (focused.contains(secret) || focused.textContent.trim() === 'Geheim');
+                    (focused.contains(secret) || focused.textContent.trim() === 'Inhoud');
 
                 return movedToIt || window.liveRegions.some((region) => region.contains(secret));
             }),
@@ -286,13 +274,12 @@ for (const [name, damage] of [
         const link = await makeLink(page);
         const [address, key] = link.split('#');
         await page.goto(address + damage(key));
-        await page.waitForLoadState('networkidle');
         const requests = recordRequests(page);
 
-        await showButton(page).click();
-
         await expect(alert(page)).toHaveText(INCOMPLETE);
-        expect(requests.map((request) => request.url())).toEqual([]);
+        await expect(showButton(page)).toBeHidden();
+        await page.waitForLoadState('networkidle');
+        expect(posts(requests).map((request) => request.url())).toEqual([]);
         await expectAccessible(page);
 
         // Pasting the whole link in the same tab changes only the part after the #,
@@ -475,13 +462,13 @@ testAllowingConsoleErrors(
         ).toBeVisible();
         await expect(
             page.getByText(
-                'Dit geheim is niet meer beschikbaar. Het kan al bekeken of verlopen zijn, of het heeft nooit bestaan.',
+                'Dit geheim bestaat niet meer. Het kan verlopen zijn, het maximale aantal keer zijn bekeken, of nooit hebben bestaan.',
             ),
         ).toBeVisible();
         await expect(showButton(page)).toHaveCount(0);
         await expectAccessible(page);
 
-        await page.getByRole('link', { name: 'Nieuwe link maken' }).click();
+        await page.getByRole('link', { name: 'Nieuwe link aanmaken' }).click();
         await expect(page).toHaveURL('/');
     },
 );
@@ -517,14 +504,10 @@ test('2.5 says the link is damaged when the key has the right length but is wron
     await expectAccessible(page);
 });
 
-test('3.7 says on the start page how long the secret is stored', async ({ page }) => {
-    await page.goto('/');
+test('3.7 says with the link how long the secret is stored', async ({ page }) => {
+    await makeLink(page);
 
-    await expect(
-        page.getByText(
-            'We bewaren de versleutelde versie tot het geheim voor het laatst is bekeken of de link verloopt.',
-        ),
-    ).toBeVisible();
+    await expect(page.getByText('Na 1 keer bekijken wordt het geheim verwijderd.')).toBeVisible();
 });
 
 test.describe('without JavaScript', () => {

@@ -1,16 +1,16 @@
-import { expect, expectAccessible, tabTo, test } from './support.js';
+import { expect, expectAccessible, makeLink, tabTo, test } from './support.js';
 
 const lifetime = (page, name) =>
     page.getByRole('group', { name: 'Vervalt na' }).getByRole('radio', { name, exact: true });
-const views = (page) => page.getByLabel('Aantal keer te bekijken');
-const linkField = (page) => page.getByRole('textbox', { name: 'Link', exact: true });
+const views = (page) => page.getByLabel('Max. keer te bekijken', { exact: true });
+const linkField = (page) => page.locator('#link');
 
 /** Fills in a secret, presses the button and returns what the browser sent. */
 async function send(page) {
     await page.getByLabel('Geheim', { exact: true }).fill('hunter2');
     const sent = page.waitForRequest((request) => request.method() === 'POST');
-    await page.getByRole('button', { name: 'Maak link' }).click();
-    await expect(linkField(page)).toHaveValue(/\/s\/.+#/);
+    await page.getByRole('button', { name: 'Deellink aanmaken' }).click();
+    await expect(linkField(page)).toHaveText(/\/s\/.+#/);
 
     return (await sent).postDataJSON();
 }
@@ -35,12 +35,14 @@ test('4.1 offers five lifetimes, with 1 day chosen, that work with a keyboard', 
 test('5.1 offers 1 to 10 views, with 1 chosen, that work with a keyboard', async ({ page }) => {
     await page.goto('/');
     await expect(views(page)).toHaveValue('1');
-    await expect(views(page).locator('option')).toHaveText(
+    await page.getByRole('button', { name: 'Kies een aantal' }).click();
+    await expect(page.getByRole('button', { name: /^\d+$/ })).toHaveText(
         Array.from({ length: 10 }, (_, index) => `${index + 1}`),
     );
+    await page.keyboard.press('Escape');
 
     await tabTo(page, views(page));
-    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowUp');
     await expect(views(page)).toHaveValue('2');
 
     expect((await send(page)).views).toBe(2);
@@ -79,9 +81,7 @@ test('5.6 says with the secret how many views are left, and when it was the last
     page,
 }) => {
     await page.goto('/');
-    await views(page).selectOption('3');
-    await send(page);
-    const link = await linkField(page).inputValue();
+    const link = await makeLink(page, 'hunter2', { views: 3 });
 
     for (const message of [
         'Dit geheim kan nog 2 keer worden bekeken.',
@@ -98,7 +98,7 @@ test('5.6 says with the secret how many views are left, and when it was the last
         await expect(page.locator('#secret-text')).toHaveText('hunter2');
         await expect(page.getByText(message)).toBeVisible();
         // The focus moves to this heading, so a screen reader reads the message out with it.
-        const heading = page.getByRole('heading', { name: 'Geheim', exact: true });
+        const heading = page.getByRole('heading', { name: 'Inhoud', exact: true });
         await expect(heading).toBeFocused();
         await expect(heading).toHaveAccessibleDescription(message);
     }

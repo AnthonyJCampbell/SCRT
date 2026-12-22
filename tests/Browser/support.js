@@ -43,4 +43,17 @@ export async function tabTo(page, element) {
     await expect(element, 'reachable with the Tab key').toBeFocused();
 }
 
+/** Makes a link on the start page, the way the sender does. */
+export async function makeLink(page, secret = 'hunter2', { views } = {}) {
+    if (!page.url().endsWith('/')) await page.goto('/');
+    await page.getByLabel('Geheim', { exact: true }).fill(secret);
+    if (views) await page.getByLabel('Max. keer te bekijken', { exact: true }).fill(`${views}`);
+    await page.getByRole('button', { name: 'Deellink aanmaken' }).click();
+
+    const link = page.locator('#link');
+    await expect(link).toHaveText(/\/s\/.+#/);
+
+    return link.textContent();
+}
+
 export { expect };
