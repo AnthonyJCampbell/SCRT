@@ -147,7 +147,8 @@ it('3.1 writes nothing of a secret to the log when the database fails', function
 
     $this->postJson("/s/$id")->assertInternalServerError();
 
-    expectNotLogged($log, [...array_values(locked()), $id]);
+    // A stack trace shows only the start of a value.
+    expectNotLogged($log, [...array_values(locked()), $id, substr($id, 0, 10)]);
 });
 
 it('3.2 leaves nothing of the locked secret in the database file', function () {
@@ -186,7 +187,6 @@ it('3.5 gives the secret to exactly one of several people who press at the same 
             'APP_DEBUG' => 'true', // So that a failure says why.
             'APP_KEY' => config('app.key'),
             'CACHE_STORE' => 'array',
-            'SESSION_DRIVER' => 'array',
             'LOG_CHANNEL' => 'null',
             'DB_CONNECTION' => 'sqlite',
             'DB_DATABASE' => $file,
