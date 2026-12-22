@@ -16,7 +16,7 @@ One story, or group of stories that ship together, is one branch and one pull re
 3. Check that every acceptance criterion has a test and that they fail for the right reason.
 4. Tests for the next story may be written in a separate copy while the current one is being built or reviewed. Its code waits until the current one is merged.
 5. `builder` makes them pass. Use Opus for encryption and deletion, Sonnet for the rest.
-6. Agents run only the tests that belong to their change. Run `composer run check` yourself, once, before pushing. Then open the pull request with the template.
+6. Agents run only the tests that belong to their change. Run `composer run check` yourself, once, before pushing. Then open the pull request with the template. "How it works" explains the steps and the reasons, so that someone can follow the change without opening the code.
 
 Keep watch while agents work. Give each a time limit: 8 minutes for tests, 10 for building, 6 for a review. Look after 90 seconds of silence. When one is stuck or over its limit, stop it and finish the step with what is there.
 

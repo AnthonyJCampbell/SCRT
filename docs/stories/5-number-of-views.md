@@ -2,17 +2,17 @@
 
 > As a user, I want to set how often my link can be used, so that several people can use it.
 
-**Status:** planned · **Version:** v0.3.0
+**Status:** built and reviewed · **Version:** v0.3.0
 
 ## Acceptance criteria
 
-- [ ] **5.1** I can choose 1 to 10 views. Without a choice it is 1. *(browser)*
-- [ ] **5.2** The server refuses any other value and stores nothing. *(server)*
-- [ ] **5.3** Every press on **Toon geheim** counts as one view. Loading the page doesn't. *(server)*
-- [ ] **5.4** After the last view the secret is deleted, just as in story 3. *(server)*
-- [ ] **5.5** If five people press at the same moment and three views are left, exactly three get the secret. *(server, with truly simultaneous requests)*
-- [ ] **5.6** With the secret, the page says how many views are left, or that this was the last one. *(browser)*
-- [ ] **5.7** The link stops working at the last view or at its expiry time, whichever comes first. *(server)*
+- [x] **5.1** I can choose 1 to 10 views. Without a choice it is 1. *(browser)*
+- [x] **5.2** The server refuses any other value and stores nothing. *(server)*
+- [x] **5.3** Every press on **Toon geheim** counts as one view. Loading the page doesn't. *(server)*
+- [x] **5.4** After the last view the secret is deleted, just as in story 3. *(server)*
+- [x] **5.5** If five people press at the same moment and three views are left, exactly three get the secret. *(server, with truly simultaneous requests)*
+- [x] **5.6** With the secret, the page says how many views are left, or that this was the last one. *(browser)*
+- [x] **5.7** The link stops working at the last view or at its expiry time, whichever comes first. *(server)*
 
 ## Our thinking
 
@@ -20,4 +20,5 @@ This extends story 3 rather than replacing it: the secret is still deleted after
 
 ## What happened
 
-Nothing yet.
+- **Security:** eight processes raced for 40 secrets with three views each. Every secret was handed out exactly three times.
+- **Texts:** several sentences said that a link works once. They had to change with this story, including the message on a wiped page, which now also makes sense when there are views left.
