@@ -12,7 +12,7 @@
 - [x] **3.4** The server's answer is identical for a used link and one that never existed, so it reveals nothing. *(server)*
 - [x] **3.5** If several people press the button at the same moment, exactly one gets the secret. *(server, with truly simultaneous requests)*
 - [x] **3.6** Loading the page without pressing the button deletes nothing, however often it happens. *(server)*
-- [x] **3.7** The start page says that the encrypted secret is stored until it is viewed. *(browser)*
+- [x] **3.7** With the new link, the page says after how many views the secret is deleted. *(browser)*
 
 ## Our thinking
 

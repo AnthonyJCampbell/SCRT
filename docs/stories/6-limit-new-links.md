@@ -1,25 +1,37 @@
-# Story 6: limit new links without tracking visitors
+# Story 6: limit new links
 
-> As the owner of SCRT, I want to stop scripts from making endless links, so that the tool stays available without collecting data about visitors.
+> As the owner of SCRT, I want to stop scripts from making endless links, so that the tool stays available for everyone else.
 
-**Status:** planned, low priority
+**Status:** planned, needed before the public demo
 
 ## Acceptance criteria
 
-- [ ] **6.1** At most 60 links a minute can be made, by everyone together. After that the server refuses and stores nothing. *(server)*
-- [ ] **6.2** A minute later, making links works again. *(server)*
-- [ ] **6.3** The limit also holds for a script that skips the page. *(server)*
-- [ ] **6.4** Nothing about the visitor is kept for this: no IP address, not even a scrambled one. *(server)*
-- [ ] **6.5** When the limit is reached, the page says to try again in a minute and my text is still there. *(browser)*
+- [ ] **6.1** From one address, at most 30 links a minute can be made. After that the server refuses and stores nothing. *(server)*
+- [ ] **6.2** A minute later, making links from that address works again. *(server)*
+- [ ] **6.3** Reaching the limit has no effect on visitors with another address, or on opening links. *(server)*
+- [ ] **6.4** The count is kept in memory only and disappears after a minute. No address reaches the database, a file or the log. *(server)*
+- [ ] **6.5** The limit also holds for a script that skips the page. *(server)*
+- [ ] **6.6** When the limit is reached, the page says to try again in a minute and my text is still there. *(browser)*
 
 ## Our thinking
 
-The usual solutions don't fit. A captcha involves another company, and remembering IP addresses means keeping personal data. A waiting time in the browser alone doesn't help, because a script can skip the browser.
+A captcha involves another company, and a waiting time in the browser alone doesn't help, because a script can skip the browser. We compared these:
 
-One limit for everyone together needs no data about anyone. The downside is that someone can use it up on purpose, and others then have to wait. If that happens in practice, the browser could be made to solve a small calculation for every link, which makes flooding expensive.
+| Option | Why not |
+|---|---|
+| One limit for everyone together | One script could keep everybody else from making links |
+| A calculation that the browser must do for every link | Slows an attacker down but doesn't stop one, and is a lot of code |
+| Only employees can make links | The best choice for an internal tool, but not possible for a public demo |
+| **A limit per address, in memory only** | **Chosen:** someone who floods SCRT only stops themselves |
 
-Until this story is built, the number of new links has no limit. Their size does, from story 1.
+An IP address is personal data, so we use as little of it as possible: only to count, only in memory and only for a minute. Colleagues often share one address, so the limit is generous.
+
+## Plan
+
+1. Laravel has a limit per address built in. By default it keeps the count in the database; we let it use the server's memory instead. No package needed.
+2. Only making links is limited. Opening one stays free.
+3. Behind a hosting platform, the address of the visitor is in a header that the platform adds. Reading it wrongly would make everybody count as one visitor, so this has to be tried on the demo itself.
 
 ## What happened
 
-Nothing yet.
+- **Changed our minds:** the first plan was one limit for everyone together, to avoid using addresses at all. That would have let one person block the rest.
