@@ -4,6 +4,11 @@
 // Base64url turns bytes into text that is safe in a link: only letters, digits, - and _.
 const base64url = { alphabet: 'base64url', omitPadding: true };
 
+// toBase64 is the newest feature we need: Chrome and Edge 140, Firefox 133, Safari 18.2.
+export function isSupported() {
+    return Boolean(crypto.subtle && Uint8Array.prototype.toBase64);
+}
+
 export async function lock(text) {
     // A new key and IV every time. Using the same pair twice would break the encryption.
     const key = crypto.getRandomValues(new Uint8Array(32));

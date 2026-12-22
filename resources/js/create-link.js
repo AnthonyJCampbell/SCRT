@@ -1,6 +1,7 @@
-import { lock } from './crypto.js';
+import { isSupported, lock } from './crypto.js';
 
 const MAX_LENGTH = 5000;
+const TIME_LIMIT = 10_000; // milliseconds
 
 export function startCreateLink() {
     const form = document.getElementById('create-link');
@@ -10,7 +11,7 @@ export function startCreateLink() {
     const result = document.getElementById('result');
     const linkField = document.getElementById('link');
     const copyButton = document.getElementById('copy');
-    const copyStatus = document.getElementById('copy-status');
+    const status = document.getElementById('status');
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -18,23 +19,22 @@ export function startCreateLink() {
         // Not the "disabled" property, because that takes the keyboard focus away from the button.
         if (createButton.ariaDisabled === 'true') return;
 
-        error.textContent = '';
-        copyStatus.textContent = '';
-
-        const secret = secretField.value;
-        if (secret === '') {
-            error.textContent = error.dataset.empty;
-            return;
-        }
-        if (secret.length > MAX_LENGTH) {
-            error.textContent = error.dataset.tooLong;
-            return;
-        }
-
         // Hide an earlier link, so nobody mistakes it for the link to this secret.
         result.hidden = true;
-        createButton.ariaDisabled = 'true';
+        status.textContent = '';
+        error.textContent = '';
+        secretField.ariaInvalid = 'false';
 
+        if (!isSupported()) {
+            error.textContent = error.dataset.unsupported;
+            return;
+        }
+
+        const secret = secretField.value;
+        if (secret === '') return refuseSecret(error.dataset.empty);
+        if (secret.length > MAX_LENGTH) return refuseSecret(error.dataset.tooLong);
+
+        setBusy(true);
         try {
             linkField.value = await createLink(secret);
             secretField.value = '';
@@ -45,20 +45,37 @@ export function startCreateLink() {
         } catch {
             error.textContent = error.dataset.failed;
         } finally {
-            createButton.ariaDisabled = 'false';
+            setBusy(false);
         }
+    });
+
+    // The second click of a double click may come after the link is there, and would hide it again.
+    createButton.addEventListener('click', (event) => {
+        if (event.detail > 1) event.preventDefault();
     });
 
     copyButton.addEventListener('click', async () => {
-        copyStatus.textContent = '';
+        status.textContent = '';
 
         try {
             await navigator.clipboard.writeText(linkField.value);
-            copyStatus.textContent = copyStatus.dataset.copied;
+            status.textContent = status.dataset.copied;
         } catch {
-            copyStatus.textContent = copyStatus.dataset.failed;
+            status.textContent = status.dataset.copyFailed;
         }
     });
+
+    function refuseSecret(message) {
+        error.textContent = message;
+        secretField.ariaInvalid = 'true';
+        secretField.focus();
+    }
+
+    function setBusy(busy) {
+        createButton.ariaDisabled = String(busy);
+        secretField.readOnly = busy; // What is typed now would not be in the link.
+        status.textContent = busy ? status.dataset.busy : '';
+    }
 }
 
 async function createLink(secret) {
@@ -71,6 +88,7 @@ async function createLink(secret) {
         // Without "Accept", Laravel answers a refusal with a redirect instead of an error.
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ ciphertext, iv }), // Never add the key here.
+        signal: AbortSignal.timeout(TIME_LIMIT),
     });
     if (!response.ok) throw new Error(`The server answered with status ${response.status}`);
 

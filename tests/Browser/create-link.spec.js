@@ -417,7 +417,11 @@ test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
     test('1.6 explains that JavaScript is needed', async ({ page }) => {
-        await expect(page.getByText('Zet JavaScript aan om een link te maken.')).toBeVisible();
+        // Playwright's getByText skips everything inside <noscript>.
+        const message = page.locator('noscript p');
+
+        await expect(message).toBeVisible();
+        await expect(message).toHaveText('Zet JavaScript aan om een link te maken.');
     });
 
     test('1.6 pressing the button does not send the secret', async ({ page }) => {
