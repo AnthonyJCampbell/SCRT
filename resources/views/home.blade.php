@@ -16,7 +16,7 @@
         <textarea
             id="secret"
             rows="6"
-            class="mt-2 block w-full rounded-lg border border-line bg-surface p-3 font-mono"
+            class="mt-2"
             aria-describedby="error"
             autocomplete="off"
             spellcheck="false"
@@ -32,15 +32,15 @@
             data-failed="{{ __('Creating the link failed. Please try again.') }}"
             data-unsupported="{{ __('Your browser is too old for SCRT. Update it or use another browser.') }}"
         ></p>
-        <x-button id="create">{{ __('Create link') }}</x-button>
+        <x-button id="create" class="mt-4">{{ __('Create link') }}</x-button>
         <p class="mt-4 text-sm text-muted">{{ __('End-to-end encrypted. Your secret is encrypted in your browser. Our server only receives the encrypted version, never the key.') }}</p>
     </form>
 
     <div id="result" class="mt-10" hidden>
         <label for="link" class="font-semibold">{{ __('Link') }}</label>
         {{-- Some browsers bring back what was in a field. This one holds the key. --}}
-        <input id="link" autocomplete="off" readonly class="mt-2 block w-full rounded-lg border border-line bg-surface p-3 font-mono">
-        <x-button id="copy">{{ __('Copy link') }}</x-button>
+        <input id="link" class="mt-2" autocomplete="off" readonly>
+        <x-button id="copy" class="mt-4">{{ __('Copy link') }}</x-button>
     </div>
     <p
         id="status"
