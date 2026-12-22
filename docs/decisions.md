@@ -39,7 +39,7 @@ What we chose, why, and what it costs. Newest last.
 ## 7. SQLite as the database
 
 - **Why:** one file, no server to manage, and enough for one short-lived record per secret.
-- **Cost:** it fits one server. Laravel can switch to PostgreSQL, which we expect to need for hosting.
+- **Cost:** it fits one server with a disk that keeps its files. Some hosting platforms wipe the disk at every update, so SCRT needs a host that doesn't. If it ever outgrows one server, Laravel can switch to a larger database.
 
 ## 8. Reviewers may report every serious problem
 
