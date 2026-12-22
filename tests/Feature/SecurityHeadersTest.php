@@ -23,6 +23,7 @@ it('2.9 sets no cookie on any page or request', function () {
         'a refused link' => $this->postJson('/secrets', []),
         'handing over a secret' => $this->postJson("/s/$id")->assertOk(),
         'a secret that is gone' => $this->postJson("/s/$id")->assertNotFound(),
+        'the page of a secret that is gone' => $this->get("/s/$id")->assertNotFound(),
     ];
 
     foreach ($responses as $what => $response) {

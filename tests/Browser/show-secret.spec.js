@@ -12,6 +12,9 @@ const TOO_OLD = 'Je browser is te oud voor SCRT. Werk hem bij of gebruik een and
 const WIPED =
     'Het geheim is van deze pagina gewist. Heb je het niet bewaard? Vraag de afzender om een nieuwe link.';
 
+// The server only accepts requests that a browser marks as coming from our own page.
+const FROM_OUR_PAGE = { 'Sec-Fetch-Site': 'same-origin' };
+
 const showButton = (page) => page.getByRole('button', { name: 'Toon geheim' });
 const copyButton = (page) => page.getByRole('button', { name: 'Kopieer geheim' });
 const secretText = (page) => page.locator('#secret-text');
@@ -357,23 +360,25 @@ testAllowingConsoleErrors(
     },
 );
 
-test('2.7 removes the key from the address and the history once the secret is shown', async ({
-    page,
-}) => {
-    const link = await openLink(page);
-    const [address] = link.split('#');
-    const entries = await page.evaluate(() => history.length);
+// Going back loads the page of a used link, which Chromium logs as an error.
+testAllowingConsoleErrors(
+    '2.7 removes the key from the address and the history once the secret is shown',
+    async ({ page }) => {
+        const link = await openLink(page);
+        const [address] = link.split('#');
+        const entries = await page.evaluate(() => history.length);
 
-    await showButton(page).click();
-    await expect(secretText(page)).toBeVisible();
+        await showButton(page).click();
+        await expect(secretText(page)).toBeVisible();
 
-    await expect(page).toHaveURL(address);
-    // The entry with the key is replaced. A new entry would leave the old one one step back.
-    expect(await page.evaluate(() => history.length)).toBe(entries);
-    await page.goto('/');
-    await page.goBack();
-    await expect(page).toHaveURL(address);
-});
+        await expect(page).toHaveURL(address);
+        // The entry with the key is replaced. A new entry would leave the old one one step back.
+        expect(await page.evaluate(() => history.length)).toBe(entries);
+        await page.goto('/');
+        await page.goBack();
+        await expect(page).toHaveURL(address);
+    },
+);
 
 // Playwright cannot test the real back button: it switches off the browser's memory of earlier pages,
 // so the page would be loaded anew and the test would pass even without wiping. Instead we send the
@@ -465,7 +470,7 @@ test('2.8 still shows the secret after leaving the page before looking', async (
 });
 
 testAllowingConsoleErrors(
-    '3.3 says the secret is no longer available the second time',
+    '3.3 shows a page without the button when a used link is opened',
     async ({ page }) => {
         const link = await openLink(page);
         await showButton(page).click();
@@ -474,6 +479,30 @@ testAllowingConsoleErrors(
         // Away first: going straight to the link would only change the part after the #.
         await page.goto('/');
         await page.goto(link);
+
+        await expect(
+            page.getByRole('heading', { name: 'Geheim verlopen of niet gevonden' }),
+        ).toBeVisible();
+        await expect(
+            page.getByText(
+                'Dit geheim is niet meer beschikbaar. Het kan al bekeken of verlopen zijn, of het heeft nooit bestaan.',
+            ),
+        ).toBeVisible();
+        await expect(showButton(page)).toHaveCount(0);
+        await expectAccessible(page);
+
+        await page.getByRole('link', { name: 'Nieuwe link maken' }).click();
+        await expect(page).toHaveURL('/');
+    },
+);
+
+testAllowingConsoleErrors(
+    '3.3 says so when someone else was first while the page was open',
+    async ({ page }) => {
+        const link = await openLink(page);
+        const other = await page.request.post(link.split('#')[0], { headers: FROM_OUR_PAGE });
+        expect(other.status()).toBe(200);
+
         await showButton(page).click();
 
         await expect(alert(page)).toHaveText(UNAVAILABLE);
@@ -512,7 +541,12 @@ test.describe('without JavaScript', () => {
     test('2.1 explains that JavaScript is needed and shows no button that does nothing', async ({
         page,
     }) => {
-        await page.goto('/s/any-id');
+        const created = await page.request.post('/secrets', {
+            headers: FROM_OUR_PAGE,
+            data: { ciphertext: 'A'.repeat(20024), iv: 'A'.repeat(16) },
+        });
+        const { id } = await created.json();
+        await page.goto(`/s/${id}`);
 
         // Playwright's getByText skips everything inside <noscript>.
         await expect(page.locator('noscript p')).toHaveText(

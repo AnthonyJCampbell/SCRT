@@ -1,4 +1,4 @@
-{{-- The same page for every link. Only the browser knows whether the link is complete. --}}
+{{-- Only the browser knows whether the link is complete, so the script checks that. --}}
 <x-layout :title="__('Show secret')">
     <h1 class="text-4xl font-bold tracking-tight">{{ __('Someone shared a secret with you') }}</h1>
     <p class="mt-3 text-lg text-muted">{{ __('You can view it only once.') }}</p>

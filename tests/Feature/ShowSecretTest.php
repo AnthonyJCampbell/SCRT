@@ -17,6 +17,20 @@ function storeSecret(array $changes = []): string
     return $id;
 }
 
+/** IDs that no secret has, some of them oddly shaped. */
+function unknownIds(): array
+{
+    return [
+        'never existed' => Str::random(22),
+        'short' => 'abc',
+        'one too long' => Str::random(23),
+        'very long' => str_repeat('a', 500),
+        'with other characters' => 'not.an-id_at~all',
+        'with SQL in it' => '%27%20OR%201=1--',
+        'with a zero byte' => '%00',
+    ];
+}
+
 /** Everything someone can learn from an answer, apart from the time it was given. */
 function answer(TestResponse $response): array
 {
@@ -49,7 +63,7 @@ function withDatabaseFile(Closure $test): void
     }
 }
 
-it('2.1 shows the same page with the button for any link, without the secret', function () {
+it('2.1 shows the page with the button, without the secret or its ID', function () {
     $id = storeSecret();
 
     $page = $this->get("/s/$id")->assertOk()->assertSee('Toon geheim');
@@ -57,21 +71,19 @@ it('2.1 shows the same page with the button for any link, without the secret', f
     expect($page->getContent())
         ->not->toContain(substr(locked()['ciphertext'], 0, 40))
         ->not->toContain(locked()['iv'])
+        ->not->toContain($id)
         ->and($page->headers->get('Cache-Control'))->toContain('no-store')
         ->and($page->headers->get('Content-Security-Policy'))->toContain("default-src 'none'");
-
-    foreach ([Str::random(22), 'abc', str_repeat('a', 300), '%27%20OR%201=1--'] as $other) {
-        expect($this->get("/s/$other")->assertOk()->getContent())->toBe($page->getContent());
-    }
 });
 
-it('2.1 does not look in the database to show the page', function () {
+it('2.1 only looks whether the secret exists to show the page', function () {
     $id = storeSecret();
     DB::enableQueryLog();
 
     $this->get("/s/$id")->assertOk();
 
-    expect(DB::getQueryLog())->toBe([]);
+    expect(DB::getQueryLog())->toHaveCount(1)
+        ->and(DB::getQueryLog()[0]['query'])->toStartWith('select exists');
 });
 
 it('3.6 deletes nothing when the page is only loaded, however often', function () {
@@ -116,19 +128,25 @@ it('3.4 answers a used link exactly like one that never existed', function (stri
 
     $expected = answer($this->{$method}("/s/$used")->assertNotFound());
 
-    $others = [
-        'never existed' => Str::random(22),
-        'short' => 'abc',
-        'one too long' => Str::random(23),
-        'very long' => str_repeat('a', 500),
-        'with other characters' => 'not.an-id_at~all',
-        'with SQL in it' => '%27%20OR%201=1--',
-        'with a zero byte' => '%00',
-    ];
-    foreach ($others as $what => $id) {
+    foreach (unknownIds() as $what => $id) {
         expect(answer($this->{$method}("/s/$id")))->toBe($expected, "an ID that is $what");
     }
 })->with(['asking for JSON' => 'postJson', 'a plain request' => 'post']);
+
+it('3.4 shows the same page without the button for a used link and one that never existed', function () {
+    config(['app.debug' => false]); // As on a real server.
+    $used = storeSecret();
+    $this->postJson("/s/$used")->assertOk();
+
+    $page = $this->get("/s/$used")
+        ->assertNotFound()
+        ->assertSee('Geheim verlopen of niet gevonden')
+        ->assertDontSee('Toon geheim');
+
+    foreach (unknownIds() as $what => $id) {
+        expect(answer($this->get("/s/$id")))->toBe(answer($page), "an ID that is $what");
+    }
+});
 
 it('3.1 writes nothing of a secret to the log when handing it over', function () {
     $log = recordLog();
@@ -145,6 +163,7 @@ it('3.1 writes nothing of a secret to the log when the database fails', function
     Schema::drop('secrets');
     $log = recordLog();
 
+    $this->get("/s/$id")->assertInternalServerError();
     $this->postJson("/s/$id")->assertInternalServerError();
 
     // A stack trace shows only the start of a value.

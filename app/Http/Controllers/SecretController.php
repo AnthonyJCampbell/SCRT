@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreSecretRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -21,6 +22,16 @@ class SecretController
         ]);
 
         return response()->json(['id' => $id], 201);
+    }
+
+    public function show(string $id): Response
+    {
+        // Only a look: loading the page must never use up the secret.
+        if (DB::table('secrets')->where('id', $id)->exists()) {
+            return response()->view('secret');
+        }
+
+        return response()->view('secret-gone', status: 404);
     }
 
     public function open(string $id): JsonResponse
