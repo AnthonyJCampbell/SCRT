@@ -1,0 +1,27 @@
+# Story 9: a public demo
+
+> As the owner of SCRT, I want a demo on the internet, so that someone can try it without installing anything.
+
+**Status:** next, being prepared · **Version:** v1.1.0
+
+## Acceptance criteria
+
+- [ ] **9.1** The demo is only reachable over HTTPS. *(by hand)*
+- [ ] **9.2** Links it makes start with `https://` and the demo's own address. *(server, by hand)*
+- [ ] **9.3** Secrets survive an update or restart of the app. *(by hand)*
+- [ ] **9.4** Expired secrets are deleted every minute, as on a laptop. *(by hand)*
+- [ ] **9.5** The app writes no IP addresses to its own log. *(by hand)*
+- [ ] **9.6** The start page says that it is a demo and asks people not to share real passwords. *(browser)*
+- [ ] **9.7** The app can be built from scratch, and a check proves that for every change. *(pipeline)*
+
+## Our thinking
+
+The client wants no third parties involved, so a real installation belongs on a server of their own. A demo does run at another company. That company only ever has encrypted secrets, but it can see who visits, so the demo is for made-up secrets.
+
+SQLite stays. That rules out platforms that wipe their disk at every update; the app needs a small disk that lasts.
+
+Everything needed to run SCRT is described in one file (`Dockerfile`), so it runs the same way at any hosting company and on a server of the client.
+
+## What happened
+
+Nothing yet.

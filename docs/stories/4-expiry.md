@@ -2,11 +2,11 @@
 
 > As a user, I want to set how long my link stays valid, so that it isn't available forever.
 
-**Status:** built and reviewed · **Version:** v0.2.0
+**Status:** built and reviewed · **Version:** v0.3.0, together with story 5
 
 ## Acceptance criteria
 
-- [x] **4.1** I can choose 1 hour, 1 day, 7 days, 30 days or **Nooit** (never). Without a choice it is 1 day. *(browser)*
+- [x] **4.1** I can choose 1 hour, 24 hours, 7 days, 30 days or **Nooit** (never). Without a choice it is 1 day. *(browser)*
 - [x] **4.2** The server refuses any other value and stores nothing. *(server)*
 - [x] **4.3** With the link, I see until when it works, or that it doesn't expire. *(browser)*
 - [x] **4.4** Up to that moment the link works. From that moment the server refuses it, with the same answer as for a used link, and deletes the secret. *(server)*

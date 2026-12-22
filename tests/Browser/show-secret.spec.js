@@ -1,36 +1,24 @@
 // The code inside page.evaluate runs in the browser.
 /* global window, document, history, location, PageTransitionEvent */
 import { test as testAllowingConsoleErrors } from '@playwright/test';
-import { expect, expectAccessible, tabTo, test } from './support.js';
+import { expect, expectAccessible, makeLink, tabTo, test } from './support.js';
 
 const INCOMPLETE = 'Deze link is niet compleet. Kopieer de hele link en open hem opnieuw.';
-const UNAVAILABLE = 'Dit geheim is niet meer beschikbaar. Het is al bekeken of verlopen.';
-const FAILED = 'Het ophalen van het geheim is niet gelukt. Probeer het opnieuw.';
+const UNAVAILABLE =
+    'Dit secret bestaat niet meer. Het kan verlopen zijn, het maximale aantal keer zijn bekeken, of nooit hebben bestaan.';
+const FAILED = 'Het ophalen van het secret is niet gelukt. Probeer het opnieuw.';
 const DAMAGED =
-    'Dit geheim kan niet worden geopend, omdat de link beschadigd is. Vraag de afzender om een nieuwe link.';
+    'Dit secret kan niet worden geopend, omdat de link beschadigd is. Vraag de afzender om een nieuwe link.';
 const TOO_OLD = 'Je browser is te oud voor SCRT. Werk hem bij of gebruik een andere browser.';
-const WIPED =
-    'Het geheim is van deze pagina gewist. Kun je het nog vaker bekijken? Open dan de link opnieuw. Vraag anders de afzender om een nieuwe.';
+const REOPEN = 'Open de link opnieuw om het secret nog een keer te bekijken.';
 
 // The server only accepts requests that a browser marks as coming from our own page.
 const FROM_OUR_PAGE = { 'Sec-Fetch-Site': 'same-origin' };
 
 const showButton = (page) => page.getByRole('button', { name: 'Toon geheim' });
-const copyButton = (page) => page.getByRole('button', { name: 'Kopieer geheim' });
+const copyButton = (page) => page.getByRole('button', { name: 'Kopieer', exact: true });
 const secretText = (page) => page.locator('#secret-text');
 const alert = (page) => page.getByRole('alert');
-
-/** Makes a link on the start page, the way the sender does. */
-async function makeLink(page, secret = 'hunter2') {
-    await page.goto('/');
-    await page.getByLabel('Geheim', { exact: true }).fill(secret);
-    await page.getByRole('button', { name: 'Maak link' }).click();
-
-    const linkField = page.getByRole('textbox', { name: 'Link', exact: true });
-    await expect(linkField).toHaveValue(/\/s\/.+#/);
-
-    return linkField.inputValue();
-}
 
 async function openLink(page, secret) {
     const link = await makeLink(page, secret);
@@ -44,6 +32,21 @@ async function expectSecret(page, secret) {
     // Not toHaveText, because that ignores differences in spaces and line breaks.
     expect(await secretText(page).textContent()).toBe(secret);
     await expect(alert(page)).toBeEmpty();
+}
+
+/** Sends the event of a page that is put into the browser's memory. See the note at 2.8. */
+const leave = (page) =>
+    page.evaluate(() =>
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })),
+    );
+
+/** Sends the event of a page that comes back from that memory, after which it loads again. */
+async function comeBack(page) {
+    const loaded = page.waitForEvent('load');
+    await page.evaluate(() =>
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
+    );
+    await loaded;
 }
 
 /** Records every request from now on. */
@@ -95,7 +98,7 @@ for (const [name, secret] of [
         await showButton(page).click();
 
         await expectSecret(page, secret);
-        await expect(page.getByText('Geheim', { exact: true })).toBeVisible();
+        await expect(page.getByText('Inhoud', { exact: true })).toBeVisible();
         await expect(secretText(page).locator('*:not(br)')).toHaveCount(0);
         // Browsers bring back what was in a form field, so the secret must not be in one.
         expect(await secretText(page).evaluate((node) => node.matches('input, textarea'))).toBe(
@@ -236,7 +239,7 @@ test('2.4 works with only a keyboard and tells a screen reader that the secret i
                 const focused = document.activeElement;
                 const movedToIt =
                     focused !== document.body &&
-                    (focused.contains(secret) || focused.textContent.trim() === 'Geheim');
+                    (focused.contains(secret) || focused.textContent.trim() === 'Inhoud');
 
                 return movedToIt || window.liveRegions.some((region) => region.contains(secret));
             }),
@@ -253,7 +256,7 @@ test('2.4 has no accessibility problems before, with the secret, after copying a
     context,
 }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await openLink(page);
+    await page.goto(await makeLink(page, 'hunter2', { views: 2 }));
     await expect(showButton(page)).toBeVisible();
     await expectAccessible(page);
 
@@ -265,11 +268,9 @@ test('2.4 has no accessibility problems before, with the secret, after copying a
     await expect(page.getByRole('status')).toHaveText('Gekopieerd');
     await expectAccessible(page);
 
-    await page.evaluate(() => {
-        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
-        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
-    });
-    await expect(alert(page)).toHaveText(WIPED);
+    await leave(page);
+    await comeBack(page);
+    await expect(alert(page)).toHaveText(REOPEN);
     await expectAccessible(page);
 });
 
@@ -286,13 +287,12 @@ for (const [name, damage] of [
         const link = await makeLink(page);
         const [address, key] = link.split('#');
         await page.goto(address + damage(key));
-        await page.waitForLoadState('networkidle');
         const requests = recordRequests(page);
 
-        await showButton(page).click();
-
         await expect(alert(page)).toHaveText(INCOMPLETE);
-        expect(requests.map((request) => request.url())).toEqual([]);
+        await expect(showButton(page)).toBeHidden();
+        await page.waitForLoadState('networkidle');
+        expect(posts(requests).map((request) => request.url())).toEqual([]);
         await expectAccessible(page);
 
         // Pasting the whole link in the same tab changes only the part after the #,
@@ -374,15 +374,15 @@ testAllowingConsoleErrors(
 // so the page would be loaded anew and the test would pass even without wiping. Instead we send the
 // events that the browser sends when a page is put into that memory and taken out again.
 // The back button and reopening a closed tab are also tried by hand.
-test('2.8 wipes the secret when the page is left, and says so on return', async ({ page }) => {
-    await openLink(page, 'wisdit123');
+test('2.8 wipes the secret when the page is left, and says on return how to see it again', async ({
+    page,
+}) => {
+    await page.goto(await makeLink(page, 'wisdit123', { views: 2 }));
     await showButton(page).click();
     await expectSecret(page, 'wisdit123');
     const requests = recordRequests(page);
 
-    await page.evaluate(() =>
-        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })),
-    );
+    await leave(page);
 
     const held = await page.evaluate(() =>
         [
@@ -400,30 +400,45 @@ test('2.8 wipes the secret when the page is left, and says so on return', async 
     );
     expect(held).not.toContain('wisdit123');
 
-    await page.evaluate(() =>
-        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
-    );
+    await comeBack(page);
 
-    await expect(alert(page)).toHaveText(WIPED);
+    await expect(alert(page)).toHaveText(REOPEN);
+    await expect(showButton(page)).toBeHidden();
     await expect(secretText(page)).toBeHidden();
     await expect(copyButton(page)).toBeHidden();
     expect(posts(requests)).toEqual([]);
 });
 
+// The browser logs the "not found" of this page as an error.
+testAllowingConsoleErrors(
+    '2.8 says on return that the secret is gone when that was the last view',
+    async ({ page }) => {
+        await openLink(page, 'wisdit123');
+        await showButton(page).click();
+        await expectSecret(page, 'wisdit123');
+
+        await leave(page);
+        await comeBack(page);
+
+        await expect(
+            page.getByRole('heading', { name: 'Secret verlopen of niet gevonden' }),
+        ).toBeVisible();
+        expect(await page.content()).not.toContain('wisdit123');
+    },
+);
+
 test('2.8 moves the focus to the message on return', async ({ page }) => {
-    await openLink(page);
+    await page.goto(await makeLink(page, 'hunter2', { views: 2 }));
     await showButton(page).click();
     await expectSecret(page, 'hunter2');
 
-    await page.evaluate(() => {
-        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
-        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
-    });
+    await leave(page);
+    await comeBack(page);
 
     await expect(alert(page)).toBeFocused();
 });
 
-test('2.8 cancels the request when the page is left while waiting, and says so on return', async ({
+test('2.8 cancels the request when the page is left while waiting, and starts anew on return', async ({
     page,
 }) => {
     await openLink(page, 'wisdit123');
@@ -432,27 +447,23 @@ test('2.8 cancels the request when the page is left while waiting, and says so o
     const answer = await holdAnswer(page);
     await showButton(page).click();
 
-    await page.evaluate(() =>
-        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })),
-    );
+    await leave(page);
+    // Only then, because a request that gets through before it is cancelled uses up the view.
+    await expect.poll(() => cancelled).toEqual(['POST']);
     answer((route) => route.continue());
-    await page.evaluate(() =>
-        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
-    );
+    await comeBack(page);
 
-    await expect(alert(page)).toHaveText(WIPED);
+    await expect(alert(page)).toBeEmpty();
+    await expect(showButton(page)).toBeVisible();
     await expect(secretText(page)).toBeHidden();
     expect(await page.content()).not.toContain('wisdit123');
-    expect(cancelled).toEqual(['POST']);
 });
 
 test('2.8 still shows the secret after leaving the page before looking', async ({ page }) => {
     await openLink(page);
 
-    await page.evaluate(() => {
-        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
-        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
-    });
+    await leave(page);
+    await comeBack(page);
     await expect(alert(page)).toBeEmpty();
     await showButton(page).click();
 
@@ -471,17 +482,17 @@ testAllowingConsoleErrors(
         await page.goto(link);
 
         await expect(
-            page.getByRole('heading', { name: 'Geheim verlopen of niet gevonden' }),
+            page.getByRole('heading', { name: 'Secret verlopen of niet gevonden' }),
         ).toBeVisible();
         await expect(
             page.getByText(
-                'Dit geheim is niet meer beschikbaar. Het kan al bekeken of verlopen zijn, of het heeft nooit bestaan.',
+                'Dit secret bestaat niet meer. Het kan verlopen zijn, het maximale aantal keer zijn bekeken, of nooit hebben bestaan.',
             ),
         ).toBeVisible();
         await expect(showButton(page)).toHaveCount(0);
         await expectAccessible(page);
 
-        await page.getByRole('link', { name: 'Nieuwe link maken' }).click();
+        await page.getByRole('link', { name: 'Nieuwe link aanmaken' }).click();
         await expect(page).toHaveURL('/');
     },
 );
@@ -517,14 +528,10 @@ test('2.5 says the link is damaged when the key has the right length but is wron
     await expectAccessible(page);
 });
 
-test('3.7 says on the start page how long the secret is stored', async ({ page }) => {
-    await page.goto('/');
+test('3.7 says with the link how long the secret is stored', async ({ page }) => {
+    await makeLink(page);
 
-    await expect(
-        page.getByText(
-            'We bewaren de versleutelde versie tot het geheim voor het laatst is bekeken of de link verloopt.',
-        ),
-    ).toBeVisible();
+    await expect(page.getByText('Na 1 keer bekijken wordt het secret verwijderd.')).toBeVisible();
 });
 
 test.describe('without JavaScript', () => {
@@ -547,7 +554,7 @@ test.describe('without JavaScript', () => {
 
         // Playwright's getByText skips everything inside <noscript>.
         await expect(page.locator('noscript p')).toHaveText(
-            'Zet JavaScript aan om het geheim te bekijken.',
+            'Zet JavaScript aan om het secret te bekijken.',
         );
         await expect(showButton(page)).toBeHidden();
     });

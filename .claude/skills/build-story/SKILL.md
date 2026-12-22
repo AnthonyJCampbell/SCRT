@@ -34,6 +34,8 @@ Then judge every finding yourself: **fix**, **reject** with a reason, or **ask t
 
 Post the result on the pull request: one comment per reviewer with its findings, and one with your verdict on each and the commit that fixes it. Leave out local folder names.
 
+Also place every finding about code on the line it is about, as one GitHub review with comments under "Files changed". Start each with its level, who found it and what was done: `**Serious (security review), fixed.**`
+
 - **Minor:** one sentence, two at most.
 - **Serious:** a short paragraph that a reader can judge without opening the code: what someone would notice, why it happens and where, why it matters, and how it is fixed. Three to five sentences, no more.
 

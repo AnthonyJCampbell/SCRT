@@ -10,7 +10,7 @@ Each criterion says in brackets which tests prove it.
 
 **Making the link**
 
-- [x] **1.1** On the start page I can enter a secret of 1 to 5,000 characters and press **Maak link**. I then see a link. Most emoji count as two characters, as browsers count them. *(browser)*
+- [x] **1.1** On the start page I can enter a secret of 1 to 5,000 characters and press **Deellink aanmaken**. I then see a link. Most emoji count as two characters, as browsers count them. *(browser)*
 - [x] **1.2** **Kopieer link** puts exactly that link on the clipboard and confirms it. *(browser)*
 - [x] **1.3** If the secret is empty or too long, the page says so and sends nothing. *(browser)*
 - [x] **1.4** If the server refuses or can't be reached, the page says so and my text is still there. *(browser)*

@@ -5,13 +5,16 @@ const MAX_LENGTH = 5000;
 const TIME_LIMIT = 10_000; // milliseconds
 
 export function startCreateLink() {
-    const form = document.getElementById('create-link');
+    const create = document.getElementById('create-link');
+    const form = create.querySelector('form');
     const secretField = document.getElementById('secret');
+    const viewsField = document.getElementById('views');
     const createButton = document.getElementById('create');
     const error = document.getElementById('error');
     const result = document.getElementById('result');
-    const linkField = document.getElementById('link');
-    const expiry = document.getElementById('expiry');
+    const heading = document.getElementById('result-heading');
+    const linkText = document.getElementById('link');
+    const limits = document.getElementById('limits');
     const status = document.getElementById('status');
 
     form.addEventListener('submit', async (event) => {
@@ -20,11 +23,9 @@ export function startCreateLink() {
         // Not the "disabled" property, because that takes the keyboard focus away from the button.
         if (createButton.ariaDisabled === 'true') return;
 
-        // Hide an earlier link, so nobody mistakes it for the link to this secret.
-        result.hidden = true;
-        status.textContent = '';
         error.textContent = '';
         secretField.ariaInvalid = 'false';
+        viewsField.ariaInvalid = 'false';
 
         if (!isSupported()) {
             error.textContent = error.dataset.unsupported;
@@ -32,24 +33,28 @@ export function startCreateLink() {
         }
 
         const secret = secretField.value;
-        if (secret === '') return refuseSecret(error.dataset.empty);
-        if (secret.length > MAX_LENGTH) return refuseSecret(error.dataset.tooLong);
+        if (secret === '') return refuse(secretField, error.dataset.empty);
+        if (secret.length > MAX_LENGTH) return refuse(secretField, error.dataset.tooLong);
+        // The browser checks this with the attributes of the field.
+        if (!viewsField.validity.valid) return refuse(viewsField, error.dataset.wrongNumber);
 
         setBusy(true);
         try {
+            const views = Number(viewsField.value);
             const { link, expiresAt } = await createLink(secret, {
                 expires_in: form.elements.expires_in.value,
-                views: Number(form.elements.views.value),
+                views,
             });
-            linkField.value = link;
-            expiry.textContent = expiresAt
-                ? expiry.dataset.until.replace(':moment', formatMoment(expiresAt))
-                : expiry.dataset.never;
-            secretField.value = '';
+            const expiry = expiresAt
+                ? limits.dataset.until.replace(':moment', formatMoment(expiresAt))
+                : limits.dataset.never;
+            linkText.textContent = link;
+            limits.textContent = `${expiry} ${limits.dataset.views.replace(':count', views)}`;
+            form.reset();
+            create.hidden = true;
             result.hidden = false;
-            // Moving the focus makes a screen reader read the link out.
-            linkField.focus();
-            linkField.select();
+            // Moving the focus tells a screen reader that the link is there.
+            heading.focus();
         } catch {
             error.textContent = error.dataset.failed;
         } finally {
@@ -62,12 +67,26 @@ export function startCreateLink() {
         if (event.detail > 1) event.preventDefault();
     });
 
-    startCopyButton(() => linkField.value);
+    startCopyButton(() => linkText.textContent);
 
-    function refuseSecret(message) {
-        error.textContent = message;
-        secretField.ariaInvalid = 'true';
+    document.getElementById('new').addEventListener('click', () => {
+        removeLink();
         secretField.focus();
+    });
+    // Browsers keep a page in memory for the back button, and would keep the link on it too.
+    window.addEventListener('pagehide', removeLink);
+
+    function removeLink() {
+        linkText.textContent = ''; // It holds the key.
+        status.textContent = '';
+        result.hidden = true;
+        create.hidden = false;
+    }
+
+    function refuse(field, message) {
+        error.textContent = message;
+        field.ariaInvalid = 'true';
+        field.focus();
     }
 
     function setBusy(busy) {
