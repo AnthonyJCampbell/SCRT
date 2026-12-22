@@ -22,7 +22,7 @@ What we chose, why, and what it costs. Newest last.
 
 ## 4. No accounts, and no data about visitors
 
-- **Why:** what we don't store can't leak. Laravel's standard setup saves every visitor's IP address in a session table, so we don't use sessions at all. No page sets a cookie.
+- **Why:** what we don't store can't leak. Laravel's standard setup saves every visitor's IP address in a session table, so we don't use sessions at all. The one cookie holds the chosen language, and only someone who switches gets it.
 - **Cost:** a sender can't withdraw a link they made.
 
 ## 5. Nothing from other websites
@@ -46,10 +46,10 @@ What we chose, why, and what it costs. Newest last.
 - **Why:** we first planned at most three findings per reviewer, to keep reviews readable. That could hide a real problem, so only minor remarks are limited.
 - **Cost:** a review can take longer to read when a lot is wrong. That is when it should.
 
-## 9. Dutch, with English one step away
+## 9. Dutch and English
 
-- **Why:** the people who will use it are Dutch. English may follow.
-- **How:** the code contains the English text and `lang/nl.json` the Dutch, which is Laravel's own way. A test fails when a Dutch text is missing.
+- **Why:** the people who will use it are Dutch, but not everyone they share with is.
+- **How:** the code contains the English text and `lang/nl.json` the Dutch, which is Laravel's own way. A test fails when a Dutch text is missing. The page follows the browser's language until someone switches; that choice is kept in a cookie, so the link of a secret stays the same.
 - **Cost:** the Dutch text is one file away from where it is used.
 
 ## 10. Every encrypted secret has the same size

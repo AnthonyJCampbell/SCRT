@@ -97,3 +97,23 @@ it('7.2 has every page in both languages', function (Closure $url, int $status, 
     'a secret that is gone' => [fn () => '/s/'.str_repeat('a', 22), 404, '<title>Secret expired or not found · SCRT', '<title>Secret verlopen of niet gevonden · SCRT'],
     'a page that does not exist' => [fn () => '/does-not-exist', 404, 'Back to the start page', 'Terug naar de startpagina'],
 ]);
+
+it('7.2 has the maintenance page in the chosen language', function () {
+    // In memory, so that the test doesn't take down the app next to it.
+    config(['app.maintenance.driver' => 'cache', 'app.maintenance.store' => 'array']);
+    app()->maintenanceMode()->activate([]);
+
+    $this->withHeader('Accept-Language', 'en')->get('/')
+        ->assertStatus(503)
+        ->assertSee('<html lang="en">', escape: false);
+});
+
+it('7.2 explains these errors in English as well as in Dutch', function (string $key, string $english) {
+    app()->setLocale('en');
+
+    expect(__($key))->toBe($english);
+})->with([
+    ['Page Expired', 'This page has expired'],
+    ['Too Many Requests', 'It is a bit too busy right now. Try again in a minute.'],
+    ['Server Error', 'Something went wrong on our side'],
+]);

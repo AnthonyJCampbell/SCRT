@@ -1,12 +1,12 @@
 {{--
-    The script saves the choice and loads the page again. That would lose a new link or a shown secret,
-    so the switch is hidden while one is on screen.
+    The script saves the choice and loads the page again. That would lose what is typed, a new link or a
+    shown secret, and use up a view when a request is running. The switch is hidden at those moments.
 --}}
 <div
     id="languages"
     role="group"
     aria-label="Taal / Language"
-    class="absolute inset-y-0 right-0 flex items-center text-[0.9375rem] [body:has(#result:not([hidden]))_&]:hidden"
+    class="absolute inset-y-0 right-0 flex items-center text-[0.9375rem] [body:has(#result:not([hidden]),button[aria-disabled=true],#secret:not(:placeholder-shown))_&]:hidden"
 >
     @foreach (['nl' => 'Nederlands', 'en' => 'English'] as $language => $name)
         <button

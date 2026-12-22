@@ -74,8 +74,13 @@ test('7.5 sets a cookie only when switching, and remembers the choice', async ({
 test('7.7 has no switch while a new link or a secret is on screen', async ({ page }) => {
     await page.goto('/');
     await button(page, 'EN English').click();
-    await page.getByLabel('Secret', { exact: true }).fill('hunter2');
+    const secretField = page.getByLabel('Secret', { exact: true });
+    await secretField.fill('h');
+    // Switching now would empty the form.
+    await expect(languages(page)).toBeHidden();
+    await secretField.fill('');
     await expect(languages(page)).toBeVisible();
+    await secretField.fill('hunter2');
 
     await button(page, 'Create share link').click();
 
@@ -93,4 +98,32 @@ test('7.7 has no switch while a new link or a secret is on screen', async ({ pag
     await button(page, 'Show secret').click();
     await expect(page.locator('#secret-text')).toHaveText('hunter2');
     await expect(languages(page)).toBeHidden();
+});
+
+test('7.7 has no switch while a link is being made or a secret fetched', async ({ page }) => {
+    // Keeps each request waiting until the test lets it go.
+    let release;
+    await page.route(/\/(secrets|s\/[\w-]+)$/, async (route) => {
+        if (route.request().method() === 'POST') {
+            await new Promise((resolve) => (release = resolve));
+        }
+        await route.continue();
+    });
+    await page.goto('/');
+    await page.getByLabel('Geheim', { exact: true }).fill('hunter2');
+    await button(page, 'Deellink aanmaken').click();
+    await expect.poll(() => release).toBeDefined();
+    // Emptied by hand, so that only the running request can be what hides the switch.
+    await page.locator('#secret').evaluate((field) => (field.value = ''));
+    await expect(languages(page)).toBeHidden();
+    release();
+    release = undefined;
+    const link = await page.locator('#link').filter({ hasText: '#' }).textContent();
+
+    await page.goto(link);
+    await button(page, 'Toon geheim').click();
+    await expect.poll(() => release).toBeDefined();
+    await expect(languages(page)).toBeHidden();
+    release();
+    await expect(page.locator('#secret-text')).toHaveText('hunter2');
 });
