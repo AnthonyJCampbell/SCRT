@@ -2,7 +2,7 @@
 
 > As a user, I want my password to be deleted after the link is opened, so that the tool helps us comply with privacy law (GDPR).
 
-**Status:** planned · **Version:** v0.1.0, together with stories 1 and 2
+**Status:** in progress · **Version:** v0.1.0, together with stories 1 and 2
 
 ## Acceptance criteria
 

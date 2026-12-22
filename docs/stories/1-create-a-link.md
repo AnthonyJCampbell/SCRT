@@ -22,6 +22,7 @@ Each criterion says in brackets which tests prove it.
 - [x] **1.7** Every secret gets its own random 256-bit key and its own random IV, so locking the same text twice gives different results. *(encryption)*
 - [x] **1.8** A locked secret only opens with the right key. A wrong key or changed data gives an error, never wrong text. *(encryption)*
 - [x] **1.9** The database gets the locked secret, its IV, a random ID and the time, and nothing else. *(server)*
+- [ ] **1.12** Every locked secret has the same size, so it doesn't show how long the secret is. Added later, together with stories 2 and 3. *(encryption, server)*
 
 **Limits, enforced by the server**
 
@@ -40,4 +41,5 @@ A limit on the number of new links is a story of its own: [story 6](6-limit-new-
 - **Security and GDPR:** no way found to reach a secret or a key, or to get around a limit.
 - **Accessibility:** found two problems that every test had missed. Text typed while the link was being made disappeared without warning, and a server that never answered left the page silent. Both are fixed.
 - **Acceptance criteria:** all met. The reviewer also broke the code in 14 ways to test the tests: 8 were noticed, 6 were not. We added tests for those six.
+- **Found after merging:** the size of a locked secret showed how long the secret was. That became criterion 1.12.
 - **Left for later:** the page should say how long a secret is kept. That sentence comes with story 3, because until then nothing is deleted.

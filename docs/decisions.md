@@ -22,7 +22,7 @@ What we chose, why, and what it costs. Newest last.
 
 ## 4. No accounts, and no data about visitors
 
-- **Why:** what we don't store can't leak. Laravel's standard setup saves every visitor's IP address in a session table, so we keep sessions in an encrypted cookie instead.
+- **Why:** what we don't store can't leak. Laravel's standard setup saves every visitor's IP address in a session table, so we don't use sessions at all. No page sets a cookie.
 - **Cost:** a sender can't see or withdraw the links they made.
 
 ## 5. Nothing from other websites
@@ -52,6 +52,12 @@ What we chose, why, and what it costs. Newest last.
 - **How:** the code contains the English text and `lang/nl.json` the Dutch, which is Laravel's own way. A test fails when a Dutch text is missing.
 - **Cost:** the Dutch text is one file away from where it is used.
 
+## 10. Every encrypted secret has the same size
+
+- **Why:** encryption hides what a text says, not how long it is. Someone with the database could tell a 4-digit PIN from a long password, and know which one to go after.
+- **How:** the browser fills every secret up to the maximum size before encrypting it, and the server accepts only that size.
+- **Cost:** every secret takes about 20 KB, however short it is.
+
 ## What SCRT can't protect against
 
 - Someone else who gets the full link and opens it first. The recipient does notice, because the link no longer works.
@@ -59,4 +65,3 @@ What we chose, why, and what it costs. Newest last.
 - A laptop or browser extension that is already compromised.
 - A hacked server that sends altered code to the browser.
 - A copied secret that stays in the clipboard history.
-- Someone with access to the database who wants to know how long a secret is. They can see its length, not what it says.

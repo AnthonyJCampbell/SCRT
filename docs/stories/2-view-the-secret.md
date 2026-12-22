@@ -2,7 +2,7 @@
 
 > As a user, I want to view a password after opening a link, so that I can save it.
 
-**Status:** planned · **Version:** v0.1.0, together with stories 1 and 3
+**Status:** in progress · **Version:** v0.1.0, together with stories 1 and 3
 
 ## Acceptance criteria
 
@@ -16,12 +16,13 @@
 **When something is wrong**
 
 - [ ] **2.5** If the key is missing or has the wrong length, the page says the link is incomplete and doesn't contact the server. The secret stays available. *(browser)*
-- [ ] **2.6** If the server can't be reached, the page says so and I can try again. *(browser)*
+- [ ] **2.6** If the server can't be reached or doesn't answer within 10 seconds, the page says so and I can try again. *(browser)*
 
 **Leaving nothing behind**
 
 - [ ] **2.7** Once the secret is shown, the key is gone from the address bar. *(browser)*
 - [ ] **2.8** When I leave the page, the secret is wiped from it. The back button and reopening the closed tab don't bring it back. *(browser for the wiping; by hand in Chrome and Firefox for the rest)*
+- [ ] **2.9** No page sets a cookie. *(server)*
 
 ## Our thinking
 
