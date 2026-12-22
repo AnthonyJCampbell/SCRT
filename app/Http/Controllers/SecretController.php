@@ -34,7 +34,7 @@ class SecretController
         // Only a look: loading the page must never use up a view.
         $available = DB::table('secrets')
             ->where('id', $id)
-            ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhereFuture('expires_at'))
             ->exists();
 
         return $available
@@ -45,8 +45,6 @@ class SecretController
     public function open(string $id): JsonResponse
     {
         $secret = DB::transaction(function () use ($id) {
-            $now = now();
-
             // Checking, counting and reading are one statement, and the database runs those one after
             // the other. Of several visitors at the same moment, each one therefore finds the number that
             // the one before left behind, and at 0 nobody gets the secret any more.
@@ -55,13 +53,13 @@ class SecretController
                 'update secrets set views_left = views_left - 1
                 where id = ? and views_left > 0 and (expires_at is null or expires_at > ?)
                 returning ciphertext, iv, views_left',
-                [$id, $now],
+                [$id, now()],
                 useReadPdo: false,
             );
 
             DB::table('secrets')
                 ->where('id', $id)
-                ->where(fn (Builder $query) => $query->where('views_left', 0)->orWhere('expires_at', '<=', $now))
+                ->where(fn (Builder $query) => $query->where('views_left', 0)->orWhereNowOrPast('expires_at'))
                 ->delete();
 
             return $secret;
