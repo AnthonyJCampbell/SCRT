@@ -15,6 +15,7 @@ How the build went, for anyone who wants to follow along. All times are on 22 De
 | 13:30 | 14:33 | Testing and merging story 1, then stories 2 and 3 |
 | 14:33 | 15:02 | Stories 4 and 5, and designs for the visual polish |
 | 15:02 | 15:40 | Visual polish, readme and release of v1.0.0 |
+| 15:40 | 16:00 | Language switch, limit on new links and the public demo |
 
 **In total for v1.0.0:** 1.5 hours before the lunch break and 2 hours and 10 minutes after it. In between, the agents built story 1 on their own in half an hour.
 
@@ -94,3 +95,4 @@ Measured from the timestamps in the session log, in minutes.
 - **Switching language:** the review found that switching while a secret was being fetched would have used up the only view. The buttons now disappear at such moments.
 - **Counter:** the page shows how many characters are used out of 5,000. This came from trying the app by hand.
 - **Went wrong:** the language switch and the hosting were each green, but not together. The check of the hosted version expected a Dutch page without asking for one, and SCRT now answers in English then.
+- **Online:** the first deployment worked. The demo was then tried from the outside, including attempts to get around the limit.

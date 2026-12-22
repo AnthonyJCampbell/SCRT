@@ -2,6 +2,8 @@
 
 Share a password through a link that disappears after use.
 
+**Try it: [scrt-production.up.railway.app](https://scrt-production.up.railway.app).** It is a demo, so don't share real passwords there.
+
 Your browser encrypts the secret before it leaves your computer. The server only keeps the encrypted version, and the key travels inside the link, so whoever runs the server can't read your secret. You choose when the link expires (1 hour to 30 days, or never) and how often it works. After that, the secret is deleted.
 
 ## Run it
