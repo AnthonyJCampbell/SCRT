@@ -21,14 +21,14 @@
     />
 
     <div id="result" class="mt-10" hidden>
-        <h2 id="secret-heading" class="font-semibold" tabindex="-1">{{ __('Secret') }}</h2>
+        <h2 id="secret-heading" class="font-semibold" tabindex="-1" aria-describedby="views-left">{{ __('Secret') }}</h2>
         {{-- Not a form field, because browsers bring back what was in one. --}}
         <pre id="secret-text" class="mt-2 rounded-lg border border-line bg-surface p-3 whitespace-pre-wrap wrap-anywhere"></pre>
         <p class="mt-2">{{ __('Save it now: once you leave or reload this page, it disappears from your screen.') }}</p>
         <p
             id="views-left"
             class="mt-2"
-            data-some="{{ __('Number of times you can still view this secret: :count.') }}"
+            data-some="{{ __('Number of times this secret can still be viewed: :count.') }}"
             data-none="{{ __('This was the last time this secret could be viewed.') }}"
         ></p>
         <x-button id="copy" class="mt-4">{{ __('Copy secret') }}</x-button>

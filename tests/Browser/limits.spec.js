@@ -84,8 +84,8 @@ test('5.6 says with the secret how many views are left, and when it was the last
     const link = await linkField(page).inputValue();
 
     for (const message of [
-        'Je kunt dit geheim nog 2 keer bekijken.',
-        'Je kunt dit geheim nog 1 keer bekijken.',
+        'Dit geheim kan nog 2 keer worden bekeken.',
+        'Dit geheim kan nog 1 keer worden bekeken.',
         'Dit was de laatste keer dat dit geheim bekeken kon worden.',
     ]) {
         // Leaving first, because going to the same page with another # does not load it again.
@@ -97,6 +97,10 @@ test('5.6 says with the secret how many views are left, and when it was the last
 
         await expect(page.locator('#secret-text')).toHaveText('hunter2');
         await expect(page.getByText(message)).toBeVisible();
+        // The focus moves to this heading, so a screen reader reads the message out with it.
+        const heading = page.getByRole('heading', { name: 'Geheim', exact: true });
+        await expect(heading).toBeFocused();
+        await expect(heading).toHaveAccessibleDescription(message);
     }
     await expectAccessible(page);
 });
