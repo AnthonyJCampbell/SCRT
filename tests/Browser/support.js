@@ -1,0 +1,36 @@
+import AxeBuilder from '@axe-core/playwright';
+import { test as base, expect } from '@playwright/test';
+
+/**
+ * Every browser test also fails when the page contacts another website or logs an error.
+ */
+export const test = base.extend({
+    page: async ({ page, baseURL }, use) => {
+        const otherWebsites = [];
+        const errors = [];
+
+        page.on('request', (request) => {
+            if (!request.url().startsWith(baseURL)) otherWebsites.push(request.url());
+        });
+        page.on('console', (message) => {
+            if (message.type() === 'error') errors.push(message.text());
+        });
+        page.on('pageerror', (error) => errors.push(error.message));
+
+        await use(page);
+
+        expect(otherWebsites, 'requests to other websites').toEqual([]);
+        expect(errors, 'errors in the browser console').toEqual([]);
+    },
+});
+
+/**
+ * Scans the current page for accessibility problems, such as low contrast or a missing label.
+ */
+export async function expectAccessible(page) {
+    const { violations } = await new AxeBuilder({ page }).analyze();
+
+    expect(violations.map(({ id, help }) => `${id}: ${help}`)).toEqual([]);
+}
+
+export { expect };

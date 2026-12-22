@@ -1,0 +1,9 @@
+# Prettier only formats JavaScript and CSS. Pint formats the PHP.
+*
+!*/
+!*.js
+!*.css
+/node_modules/
+/public/
+/storage/
+/vendor/
