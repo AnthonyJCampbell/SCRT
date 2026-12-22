@@ -17,7 +17,7 @@
         data-failed="{{ __('Fetching the secret failed. Please try again.') }}"
         data-damaged="{{ __('This secret cannot be opened, because the link is damaged. Ask the sender for a new link.') }}"
         data-unsupported="{{ __('Your browser is too old for SCRT. Update it or use another browser.') }}"
-        data-wiped="{{ __('The secret has been wiped from this page. Open the link again or ask the sender for a new one.') }}"
+        data-wiped="{{ __('The secret has been wiped from this page. Can you still view it again? Then open the link again. Otherwise, ask the sender for a new one.') }}"
     />
 
     <div id="result" class="mt-10" hidden>

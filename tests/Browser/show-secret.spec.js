@@ -10,7 +10,7 @@ const DAMAGED =
     'Dit geheim kan niet worden geopend, omdat de link beschadigd is. Vraag de afzender om een nieuwe link.';
 const TOO_OLD = 'Je browser is te oud voor SCRT. Werk hem bij of gebruik een andere browser.';
 const WIPED =
-    'Het geheim is van deze pagina gewist. Open de link opnieuw of vraag de afzender om een nieuwe.';
+    'Het geheim is van deze pagina gewist. Kun je het nog vaker bekijken? Open dan de link opnieuw. Vraag anders de afzender om een nieuwe.';
 
 // The server only accepts requests that a browser marks as coming from our own page.
 const FROM_OUR_PAGE = { 'Sec-Fetch-Site': 'same-origin' };
