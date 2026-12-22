@@ -19,8 +19,8 @@ class StoreSecretRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // From 1 character to 5,000 characters of 3 bytes, plus the 16 bytes that encryption adds.
-            'ciphertext' => ['required', 'string', 'alpha_dash:ascii', 'between:23,20022'],
+            // The browser fills every secret up to the same size, so the size doesn't show how long it is.
+            'ciphertext' => ['required', 'string', 'alpha_dash:ascii', 'size:20024'],
             'iv' => ['required', 'string', 'alpha_dash:ascii', 'size:16'],
         ];
     }
