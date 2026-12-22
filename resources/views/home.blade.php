@@ -30,7 +30,7 @@
             <div class="mt-6 mb-8 grid gap-6 md:grid-cols-[1fr_auto]">
                 <fieldset>
                     <legend>{{ __('Expires after') }}</legend>
-                    <div class="grid grid-cols-6 rounded-lg border border-line bg-field p-0.75 md:flex">
+                    <div class="box grid grid-cols-6 p-0.75 md:flex">
                         @foreach (Lifetime::cases() as $lifetime)
                             {{-- With forced colours, such as in Windows high contrast, the outline replaces the yellow. --}}
                             <label class="relative col-span-2 flex min-h-11 grow items-center justify-center rounded-[0.3125rem] px-2.5 text-[0.9375rem] whitespace-nowrap nth-[n+4]:col-span-3 has-checked:bg-yellow has-checked:font-semibold has-checked:text-black forced-colors:has-checked:outline-2 forced-colors:has-checked:-outline-offset-2">
@@ -70,7 +70,7 @@
                             <x-icon name="chevron-down" />
                         </button>
                     </div>
-                    <div id="views-choices" popover class="grid-cols-5 rounded-lg border border-line bg-field p-1 text-ink open:grid">
+                    <div id="views-choices" popover class="box grid-cols-5 p-1 text-ink open:grid">
                         @foreach (range(1, 10) as $number)
                             <button
                                 type="button"
@@ -115,10 +115,10 @@
             data-never="{{ __('This link does not expire.') }}"
             data-views="{{ __('Number of views after which the secret is deleted: :count.') }}"
         ></p>
-        <div class="flex gap-3 max-md:flex-col">
+        <x-button-row>
             <x-button id="copy"><x-icon name="copy" />{{ __('Copy link') }}</x-button>
             <x-button id="new" secondary>{{ __('New secret') }}</x-button>
-        </div>
+        </x-button-row>
     </section>
     <x-status
         data-busy="{{ __('Creating the link…') }}"

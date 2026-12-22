@@ -33,7 +33,7 @@
         <h2 id="secret-heading" tabindex="-1" aria-describedby="views-left">{{ __('Content') }}</h2>
         <x-value id="secret-text" class="p-4.5 text-[1.3125rem] group-data-blurred:blur-sm group-data-blurred:select-none" />
         <p class="mt-3 mb-6">{{ __('Save it now: once you leave or reload this page, it disappears from your screen.') }}</p>
-        <div class="flex gap-3 max-md:flex-col">
+        <x-button-row>
             <x-button id="copy"><x-icon name="copy" />{{ __('Copy') }}</x-button>
             <x-button id="blur" secondary>
                 <x-icon name="eye" class="group-data-blurred:hidden" />
@@ -41,7 +41,7 @@
                 <x-icon name="eye-off" class="hidden group-data-blurred:block" />
                 <span class="hidden group-data-blurred:inline">{{ __('Show') }}</span>
             </x-button>
-        </div>
+        </x-button-row>
     </section>
     <x-status
         data-busy="{{ __('Fetching the secret…') }}"

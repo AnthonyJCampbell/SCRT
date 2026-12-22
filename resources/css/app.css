@@ -18,6 +18,11 @@
     --color-paper: #f1f3f0;
 }
 
+/* A dark box with a border, for what you fill in, choose or copy. */
+@utility box {
+    @apply rounded-lg border border-line bg-field;
+}
+
 @layer base {
     :root {
         color-scheme: dark; /* Also for what the browser draws itself, such as scrollbars. */
@@ -36,7 +41,7 @@
 
     input:not([type='radio']),
     textarea {
-        @apply block w-full rounded-lg border border-line bg-field px-3.5 py-3 placeholder:text-muted;
+        @apply box block w-full px-3.5 py-3 placeholder:text-muted;
     }
 
     /* Without this feature, a browser shows the list in the middle of the screen. */
