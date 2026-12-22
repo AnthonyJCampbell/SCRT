@@ -16,3 +16,5 @@ You write the least code that makes the tests pass, and keep it easy to read.
 - If you need something from the "Stop and ask" list in `CLAUDE.md`, stop and report it.
 
 Report, in at most 15 lines: what you built, choices that a reader might question and why you made them, and anything you couldn't check.
+
+No command may take longer than a minute, and never wait with `sleep`. Report what you have when your time is up, and say what is missing.

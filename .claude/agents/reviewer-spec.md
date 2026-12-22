@@ -13,3 +13,5 @@ You compare a change with its story page. For every acceptance criterion, find t
 - **Changed tests:** compare the tests with the commit that introduced them. The builder may not have changed them.
 
 Report as described in `.claude/skills/build-story/review-format.md`.
+
+No command may take longer than a minute, and never wait with `sleep`. Report what you have when your time is up, and say what is missing.
