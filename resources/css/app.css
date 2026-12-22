@@ -1,26 +1,57 @@
 @import 'tailwindcss';
 
-/* The design's own colours. Use these names (bg-canvas, text-muted) instead of Tailwind's palette. */
+/* The design's own colours. Use these names (bg-card, text-muted) instead of Tailwind's palette. */
 @theme {
-    --color-canvas: #fafaf9;
-    --color-surface: #ffffff;
-    --color-ink: #1c1917;
-    --color-muted: #57534e;
-    --color-line: #78716c;
-    --color-accent: #1d4ed8;
-    --color-accent-dark: #1e3a8a;
-    --color-danger: #b91c1c;
+    --color-page: #151a19;
+    --color-card: #202726;
+    --color-field: #171c1b;
+    --color-line: #7f8c88;
+    --color-rule: #39423f;
+    --color-ink: #f1f3f0;
+    --color-muted: #b4beba;
+    --color-notice: #3a3618;
+    --color-notice-ink: #ffe679;
+    --color-danger: #ffa198;
+    --color-yellow: #ffdc3c;
+    --color-yellow-light: #ffe778;
+    --color-black: #141414;
+    --color-paper: #f1f3f0;
 }
 
 @layer base {
+    :root {
+        color-scheme: dark; /* Also for what the browser draws itself, such as scrollbars. */
+    }
+
+    h1 {
+        @apply text-[1.625rem]/tight font-bold tracking-tight text-balance md:text-3xl;
+    }
+
+    /* The name above a field or a text. A label around a radio button has no "for". */
+    h2,
+    legend,
+    label[for] {
+        @apply mb-2 block text-[0.9375rem] font-semibold;
+    }
+
     input:not([type='radio']),
-    select,
     textarea {
-        @apply block w-full rounded-lg border border-line bg-surface p-3 font-mono;
+        @apply block w-full rounded-lg border border-line bg-field px-3.5 py-3 placeholder:text-muted;
+    }
+
+    /* Without this feature, a browser shows the list in the middle of the screen. */
+    [popover] {
+        margin: auto;
+
+        @supports (position-area: bottom) {
+            margin: 0.5rem 0;
+            position-area: bottom span-left; /* Under the button that opens it. */
+            position-try-fallbacks: flip-block;
+        }
     }
 
     :focus-visible {
-        outline: 3px solid var(--color-accent);
-        outline-offset: 2px;
+        outline: 3px solid white;
+        outline-offset: 3px;
     }
 }

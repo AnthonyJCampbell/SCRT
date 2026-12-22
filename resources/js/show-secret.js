@@ -5,17 +5,22 @@ const KEY = /^[A-Za-z0-9_-]{43}$/;
 const TIME_LIMIT = 10_000; // milliseconds
 
 export function startShowSecret() {
+    const intro = document.getElementById('intro');
     const showButton = document.getElementById('show');
     const error = document.getElementById('error');
     const result = document.getElementById('result');
     const heading = document.getElementById('secret-heading');
     const secretText = document.getElementById('secret-text');
+    const blurButton = document.getElementById('blur');
     const viewsLeft = document.getElementById('views-left');
     const status = document.getElementById('status');
 
     let leaving; // Cancels the running request when the visitor leaves the page.
 
-    showButton.hidden = false;
+    checkLink();
+    // Pasting another link to this secret in the same tab doesn't reload the page.
+    window.addEventListener('hashchange', checkLink);
+
     showButton.addEventListener('click', async () => {
         // Not the "disabled" property, because that takes the keyboard focus away from the button.
         if (showButton.ariaDisabled === 'true') return;
@@ -28,13 +33,7 @@ export function startShowSecret() {
             return;
         }
 
-        // Read now and not earlier: pasting a corrected link in this tab doesn't reload the page.
         const key = location.hash.slice(1);
-        if (!KEY.test(key)) {
-            error.textContent = error.dataset.incomplete;
-            return;
-        }
-
         setBusy(true);
         leaving = new AbortController();
         let problem = 'failed';
@@ -62,6 +61,8 @@ export function startShowSecret() {
 
     startCopyButton(() => secretText.textContent);
 
+    blurButton.addEventListener('click', () => setBlurred(!result.hasAttribute('data-blurred')));
+
     // Browsers keep a page in memory for the back button, and would keep the secret on it too.
     window.addEventListener('pagehide', () => {
         const waiting = showButton.ariaDisabled === 'true';
@@ -69,9 +70,7 @@ export function startShowSecret() {
 
         // The server may already have counted this view, so a cancelled request counts as wiped too.
         leaving.abort();
-        secretText.textContent = '';
-        result.hidden = true;
-        status.textContent = '';
+        wipe();
         // Only on return, because a screen reader doesn't announce a change on a page that isn't shown.
         window.addEventListener(
             'pageshow',
@@ -83,17 +82,40 @@ export function startShowSecret() {
         );
     });
 
+    // Shows the button when the link is complete, and otherwise says why there is none.
+    function checkLink() {
+        const complete = KEY.test(location.hash.slice(1));
+        const reason = history.state?.shown ? 'wiped' : 'incomplete';
+
+        wipe();
+        intro.hidden = !complete;
+        error.textContent = complete ? '' : error.dataset[reason];
+    }
+
+    function wipe() {
+        secretText.textContent = '';
+        result.hidden = true;
+        status.textContent = '';
+    }
+
+    function setBlurred(blurred) {
+        result.toggleAttribute('data-blurred', blurred);
+        secretText.ariaHidden = String(blurred);
+    }
+
     function show(secret, count) {
+        setBlurred(false);
         secretText.textContent = secret;
         viewsLeft.textContent =
             count > 0 ? viewsLeft.dataset.some.replace(':count', count) : viewsLeft.dataset.none;
         result.hidden = false;
-        showButton.hidden = true;
+        intro.hidden = true;
         // Moving the focus tells a screen reader that the secret is there, without reading it out loud.
         heading.focus();
         // Takes the key out of the address bar and away from the back button. The browser's own list of
         // visited pages can still hold the full link, which works as long as there are views left.
-        history.replaceState(null, '', location.pathname);
+        // The marker stays after a refresh, so that the page can say what happened to the secret.
+        history.replaceState({ shown: true }, '', location.pathname);
     }
 
     function setBusy(busy) {

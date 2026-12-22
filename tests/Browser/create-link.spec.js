@@ -289,7 +289,7 @@ test('1.1 keeps the link when the second click of a double click comes after it'
     await page.mouse.up({ clickCount: 2 });
 
     await expect(linkField(page)).toBeVisible();
-    await expect(page.getByRole('alert')).toBeEmpty();
+    await expect(page.getByRole('alert')).toBeHidden();
 });
 
 for (const [name, secret] of [

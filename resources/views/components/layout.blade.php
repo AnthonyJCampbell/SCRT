@@ -8,11 +8,11 @@
         <title>{{ $title ? "$title · SCRT" : 'SCRT' }}</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="mx-auto min-h-dvh max-w-2xl bg-canvas px-6 text-ink antialiased">
-        <header class="py-8">
-            <a href="{{ route('home') }}" class="text-lg font-bold tracking-widest">SCRT</a>
+    <body class="min-h-dvh bg-page px-3 pt-7 pb-11 text-ink antialiased md:px-6 md:pt-12 md:pb-18">
+        <header class="mb-6 text-center md:mb-8">
+            <x-word-mark />
         </header>
-        <main class="py-10">
+        <main class="mx-auto max-w-170 rounded-[0.875rem] bg-card px-5 py-7 md:px-12 md:py-11">
             {{ $slot }}
         </main>
     </body>

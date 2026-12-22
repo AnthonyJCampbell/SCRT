@@ -1,75 +1,124 @@
 @use('App\Enums\Lifetime')
 
 <x-layout>
-    <h1 class="text-4xl font-bold tracking-tight">{{ __('Share a secret') }}</h1>
-    <p class="mt-3 text-lg text-muted">{{ __('Send a password safely through a link.') }}</p>
+    <section id="create-link">
+        <h1>{{ __('Create a secret') }}</h1>
+        <x-lead>{{ __('Share passwords and sensitive text safely through a temporary, encrypted link.') }}</x-lead>
 
-    <noscript>
-        <p class="mt-10 text-danger">{{ __('Turn on JavaScript to create a link.') }}</p>
-    </noscript>
+        <noscript>
+            <p class="mb-7 text-danger">{{ __('Turn on JavaScript to create a link.') }}</p>
+        </noscript>
 
-    <form id="create-link" class="mt-10">
-        <label for="secret" class="font-semibold">{{ __('Secret') }}</label>
-        {{--
-            No "name", so the browser can't send the secret when JavaScript is off.
-            No "maxlength", because that silently cuts off a long key when it is pasted.
-            The last three are off because some browsers keep the text or send it to a cloud service.
-        --}}
-        <textarea
-            id="secret"
-            rows="6"
-            class="mt-2"
-            aria-describedby="error"
-            autocomplete="off"
-            spellcheck="false"
-            writingsuggestions="false"
-        ></textarea>
-        <x-error
-            class="mt-2"
-            data-empty="{{ __('Enter a secret first.') }}"
-            data-too-long="{{ __('Your secret is too long. It can be at most 5,000 characters.') }}"
-            data-failed="{{ __('Creating the link failed. Please try again.') }}"
-            data-unsupported="{{ __('Your browser is too old for SCRT. Update it or use another browser.') }}"
-        />
-        <fieldset class="mt-6">
-            <legend class="font-semibold">{{ __('Expires after') }}</legend>
-            <div class="mt-2 flex flex-wrap gap-x-6 gap-y-3">
-                @foreach (Lifetime::cases() as $lifetime)
-                    <label class="flex items-center gap-2">
+        {{-- "novalidate", because the script shows its own messages, in the language of the page. --}}
+        <form novalidate>
+            <label for="secret">{{ __('Secret') }}</label>
+            {{--
+                No "name", so the browser can't send the secret when JavaScript is off.
+                No "maxlength", because that silently cuts off a long key when it is pasted.
+                The last three are off because some browsers keep the text or send it to a cloud service.
+            --}}
+            <textarea
+                id="secret"
+                rows="5"
+                placeholder="{{ __('Paste the password or the text that you want to share…') }}"
+                aria-describedby="error"
+                autocomplete="off"
+                spellcheck="false"
+                writingsuggestions="false"
+            ></textarea>
+
+            <div class="mt-6 mb-8 grid gap-6 md:grid-cols-[1fr_auto]">
+                <fieldset>
+                    <legend>{{ __('Expires after') }}</legend>
+                    <div class="grid grid-cols-6 rounded-lg border border-line bg-field p-0.75 md:flex">
+                        @foreach (Lifetime::cases() as $lifetime)
+                            <label class="relative col-span-2 flex min-h-11 grow items-center justify-center rounded-[0.3125rem] px-2.5 text-[0.9375rem] whitespace-nowrap nth-[n+4]:col-span-3 has-checked:bg-yellow has-checked:font-semibold has-checked:text-black">
+                                {{-- Invisible, but it covers the whole label and shows the focus. --}}
+                                <input
+                                    type="radio"
+                                    name="expires_in"
+                                    value="{{ $lifetime->value }}"
+                                    class="absolute inset-0 cursor-pointer appearance-none rounded-[0.3125rem]"
+                                    @checked($lifetime === Lifetime::OneDay)
+                                >
+                                {{ $lifetime->label() }}
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+                <div>
+                    <label for="views">{{ __('Max. number of views') }}</label>
+                    <div class="relative">
                         <input
-                            type="radio"
-                            name="expires_in"
-                            value="{{ $lifetime->value }}"
-                            class="size-5 accent-accent"
-                            @checked($lifetime === Lifetime::OneDay)
+                            id="views"
+                            type="number"
+                            name="views"
+                            value="1"
+                            min="1"
+                            max="10"
+                            required
+                            class="h-13 appearance-[textfield] pr-12 [&::-webkit-inner-spin-button]:appearance-none"
+                            aria-describedby="error"
                         >
-                        {{ $lifetime->label() }}
-                    </label>
-                @endforeach
+                        <button
+                            type="button"
+                            popovertarget="views-choices"
+                            aria-label="{{ __('Choose a number') }}"
+                            class="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center rounded-lg"
+                        >
+                            <x-icon name="chevron-down" />
+                        </button>
+                    </div>
+                    <div id="views-choices" popover class="grid-cols-5 rounded-lg border border-line bg-field p-1 text-ink open:grid">
+                        @foreach (range(1, 10) as $number)
+                            <button
+                                type="button"
+                                value="{{ $number }}"
+                                popovertarget="views-choices"
+                                popovertargetaction="hide"
+                                class="size-11 cursor-pointer rounded-[0.3125rem] hover:bg-yellow hover:text-black"
+                            >{{ $number }}</button>
+                        @endforeach
+                    </div>
+                </div>
             </div>
-        </fieldset>
-        <label for="views" class="mt-6 block font-semibold">{{ __('Number of times it can be viewed') }}</label>
-        <select id="views" name="views" class="mt-2">
-            @foreach (range(1, 10) as $number)
-                <option>{{ $number }}</option>
-            @endforeach
-        </select>
-        <x-button id="create" class="mt-6">{{ __('Create link') }}</x-button>
-        <p class="mt-4 text-sm text-muted">{{ __('End-to-end encrypted. Your secret is encrypted in your browser. Our server only receives the encrypted version, never the key.') }} {{ __('We keep the encrypted version until the secret is viewed for the last time or the link expires.') }}</p>
-    </form>
 
-    <div id="result" class="mt-10" hidden>
-        <label for="link" class="font-semibold">{{ __('Link') }}</label>
-        {{-- Some browsers bring back what was in a field. This one holds the key. --}}
-        <input id="link" class="mt-2" aria-describedby="expiry" autocomplete="off" readonly>
+            <x-error
+                class="not-empty:mb-4"
+                data-empty="{{ __('Enter a secret first.') }}"
+                data-too-long="{{ __('Your secret is too long. It can be at most 5,000 characters.') }}"
+                data-wrong-number="{{ __('Choose a number from 1 to 10.') }}"
+                data-failed="{{ __('Creating the link failed. Please try again.') }}"
+                data-unsupported="{{ __('Your browser is too old for SCRT. Update it or use another browser.') }}"
+            />
+            <x-button id="create" class="w-full">{{ __('Create share link') }}</x-button>
+        </form>
+
+        <x-footnote>
+            <x-icon name="lock" />
+            {{ __('End-to-end encrypted. Your secret is encrypted in your browser and our server can never read it.') }}
+        </x-footnote>
+    </section>
+
+    <section id="result" hidden>
+        <x-icon name="check" class="mb-4.5 size-12 rounded-full bg-yellow stroke-[2.75] p-2.25 text-black" />
+        <h1 id="result-heading" tabindex="-1">{{ __('Secret created!') }}</h1>
+        <x-lead>{{ __('Share the link below. It is all that the recipient needs to see the secret.') }}</x-lead>
+
+        <h2>{{ __('Link') }}</h2>
+        <x-value id="link" class="px-3.5 py-3" />
         <p
-            id="expiry"
-            class="mt-2"
+            id="limits"
+            class="mt-3 mb-7"
             data-until="{{ __('This link works until :moment.') }}"
             data-never="{{ __('This link does not expire.') }}"
+            data-views="{{ __('Number of views after which the secret is deleted: :count.') }}"
         ></p>
-        <x-button id="copy" class="mt-4">{{ __('Copy link') }}</x-button>
-    </div>
+        <div class="flex gap-3 max-md:flex-col">
+            <x-button id="copy"><x-icon name="copy" />{{ __('Copy link') }}</x-button>
+            <x-button id="new" secondary>{{ __('New secret') }}</x-button>
+        </div>
+    </section>
     <x-status
         data-busy="{{ __('Creating the link…') }}"
         data-copied="{{ __('Copied') }}"
