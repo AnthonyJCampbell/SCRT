@@ -26,6 +26,8 @@
                 spellcheck="false"
                 writingsuggestions="false"
             ></textarea>
+            {{-- Filled by the script. No live region, so that a screen reader doesn't read every keystroke. --}}
+            <p id="counter" class="mt-1 text-right text-sm text-muted data-over:text-danger"></p>
 
             <div class="mt-6 mb-8 grid gap-6 md:grid-cols-[1fr_auto]">
                 <fieldset>
@@ -92,7 +94,7 @@
             class="mt-3 mb-7"
             data-until="{{ __('This link works until :moment.') }}"
             data-never="{{ __('This link does not expire.') }}"
-            data-views="{{ __('Number of views after which the secret is deleted: :count.') }}"
+            data-views="{{ __('The secret is deleted after this many views: :count.') }}"
         ></p>
         <x-button-row>
             <x-button id="copy"><x-icon name="copy" />{{ __('Copy link') }}</x-button>

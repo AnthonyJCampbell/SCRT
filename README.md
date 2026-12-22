@@ -13,7 +13,7 @@ composer run setup   # install everything, create the database, build the page
 composer run dev     # start on http://localhost:8000
 ```
 
-The first setup can take a few minutes. The app itself is in Dutch.
+The first setup can take a few minutes. The app is in Dutch and English.
 
 ## How it works
 
@@ -30,7 +30,7 @@ The first setup can take a few minutes. The app itself is in Dutch.
 | `app/Http/Controllers/SecretController.php` | Storing, counting, handing over and deleting |
 | `routes/console.php` | Deletes expired secrets every minute |
 
-Nothing is loaded from other websites, and SCRT sets no cookies and stores nothing about visitors. What it can't protect against is listed at the end of the [decisions](docs/decisions.md).
+Nothing is loaded from other websites, and SCRT stores nothing about visitors. It only sets a cookie to remember the language, after someone switches. What it can't protect against is listed at the end of the [decisions](docs/decisions.md).
 
 On a server, use HTTPS and let `php artisan schedule:run` run every minute.
 

@@ -88,3 +88,8 @@ Measured from the timestamps in the session log, in minutes.
 - **Side by side:** while the design was being built and tested, the hosting files and the switch between Dutch and English were prepared in separate copies. They follow after v1.0.0.
 - **Fewer limits, not more:** the maximum of 10 views went after trying it by hand, together with the list to pick from.
 - **Findings next to the code:** what reviewers and the manual tests found is now shown on the lines it is about, also in the earlier pull requests.
+
+## 15:40 After v1.0.0
+
+- **Switching language:** the review found that switching while a secret was being fetched would have used up the only view. The buttons now disappear at such moments.
+- **Counter:** the page shows how many characters are used out of 5,000. This came from trying the app by hand.

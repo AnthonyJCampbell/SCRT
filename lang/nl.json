@@ -18,7 +18,7 @@
     "Link": "Link",
     "This link works until :moment.": "Deze link werkt tot :moment.",
     "This link does not expire.": "Deze link verloopt niet.",
-    "Number of views after which the secret is deleted: :count.": "Na :count keer bekijken wordt het secret verwijderd.",
+    "The secret is deleted after this many views: :count.": "Na :count keer bekijken wordt het secret verwijderd.",
     "Copy link": "Kopieer link",
     "New secret": "Nieuw secret",
     "Creating the link…": "Link wordt gemaakt…",
