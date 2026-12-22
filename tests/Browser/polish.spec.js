@@ -1,6 +1,6 @@
 // The code inside page.evaluate runs in the browser.
-/* global document, getComputedStyle, history */
-import { expect, expectAccessible, makeLink, test } from './support.js';
+/* global window, document, getComputedStyle, history, PageTransitionEvent */
+import { expect, expectAccessible, makeLink, tabTo, test } from './support.js';
 
 const INCOMPLETE = 'Deze link is niet compleet. Kopieer de hele link en open hem opnieuw.';
 const WIPED =
@@ -258,4 +258,75 @@ test('8.9 says at once that a link is incomplete, until the whole link is pasted
     await expect(page.getByRole('alert')).toBeEmpty();
     await button(page, 'Toon geheim').click();
     await expect(secretText(page)).toHaveText('hunter2');
+});
+
+test('8.6 leads from the list back to the field, and closes it when the focus leaves', async ({
+    page,
+}) => {
+    await page.goto('/');
+    await button(page, 'Kies een aantal').click();
+    await button(page, '4').click();
+    await expect(views(page)).toBeFocused();
+
+    await button(page, 'Kies een aantal').click();
+    await tabTo(page, button(page, '10'));
+    await page.keyboard.press('Tab');
+
+    await expect(button(page, '10')).toBeHidden();
+    await expect(button(page, 'Deellink aanmaken')).toBeFocused();
+});
+
+test('8.2 marks the chosen expiry when Windows replaces the colours', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/');
+
+    const outline = (name) =>
+        page
+            .locator('label', { hasText: name })
+            .evaluate((node) => getComputedStyle(node).outlineStyle);
+    expect(await outline('1 dag')).toBe('solid');
+    expect(await outline('7 dagen')).toBe('none');
+});
+
+// The events are sent by hand for the reason given at 2.8 in show-secret.spec.js.
+test('8.3 removes the link when the page is left, because it holds the key', async ({ page }) => {
+    await page.goto('/');
+    const link = await makeLink(page);
+
+    await page.evaluate(() =>
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })),
+    );
+
+    expect(await page.content()).not.toContain(link.split('#')[1]);
+    await expect(linkText(page)).toBeHidden();
+    await expect(secretField(page)).toHaveValue('');
+});
+
+test('8.9 uses up one view at most with a damaged link, and then hides the button', async ({
+    page,
+}) => {
+    await page.goto('/');
+    const link = await makeLink(page, 'hunter2', { views: 3 });
+    const [address, key] = link.split('#');
+    await page.goto(`${address}#${key.startsWith('A') ? 'B' : 'A'}${key.slice(1)}`);
+
+    await button(page, 'Toon geheim').click();
+
+    await expect(page.getByRole('alert')).toHaveText(/de link beschadigd is/);
+    await expect(page.getByRole('alert')).toBeFocused();
+    await expect(button(page, 'Toon geheim')).toBeHidden();
+
+    await page.goto(link);
+    await button(page, 'Toon geheim').click();
+    await expect(secretText(page)).toHaveText('hunter2');
+    await expect(page.getByText('Dit geheim kan nog 1 keer worden bekeken.')).toBeVisible();
+});
+
+test('8.9 moves the focus to the message when an incomplete link is opened', async ({ page }) => {
+    await page.goto('/');
+    const link = await makeLink(page);
+
+    await page.goto(link.split('#')[0]);
+
+    await expect(page.getByRole('alert')).toBeFocused();
 });

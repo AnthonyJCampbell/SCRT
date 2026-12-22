@@ -53,7 +53,7 @@ export function startShowSecret() {
             show(secret, locked.views_left);
         } catch {
             // After leaving, the message for the return is the right one.
-            if (!leaving.signal.aborted) error.textContent = error.dataset[problem];
+            if (!leaving.signal.aborted) explain(problem);
         } finally {
             setBusy(false);
         }
@@ -85,11 +85,20 @@ export function startShowSecret() {
     // Shows the button when the link is complete, and otherwise says why there is none.
     function checkLink() {
         const complete = KEY.test(location.hash.slice(1));
-        const reason = history.state?.shown ? 'wiped' : 'incomplete';
 
         wipe();
+        error.textContent = '';
         intro.hidden = !complete;
-        error.textContent = complete ? '' : error.dataset[reason];
+        if (!complete) explain(history.state?.shown ? 'wiped' : 'incomplete');
+    }
+
+    // Only after "failed" can another press help. After the others it can't, and may use up a view.
+    function explain(problem) {
+        error.textContent = error.dataset[problem];
+        if (problem === 'failed') return;
+
+        intro.hidden = true;
+        error.focus();
     }
 
     function wipe() {

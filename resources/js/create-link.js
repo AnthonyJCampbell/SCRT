@@ -69,18 +69,29 @@ export function startCreateLink() {
     });
 
     viewsChoices.addEventListener('click', ({ target }) => {
-        if (target.value) viewsField.value = target.value;
+        if (!target.value) return;
+        viewsField.value = target.value;
+        viewsField.focus();
+    });
+    viewsChoices.addEventListener('focusout', ({ relatedTarget }) => {
+        if (relatedTarget && !viewsChoices.contains(relatedTarget)) viewsChoices.hidePopover();
     });
 
     startCopyButton(() => linkText.textContent);
 
     document.getElementById('new').addEventListener('click', () => {
+        removeLink();
+        secretField.focus();
+    });
+    // Browsers keep a page in memory for the back button, and would keep the link on it too.
+    window.addEventListener('pagehide', removeLink);
+
+    function removeLink() {
         linkText.textContent = ''; // It holds the key.
         status.textContent = '';
         result.hidden = true;
         create.hidden = false;
-        secretField.focus();
-    });
+    }
 
     function refuse(field, message) {
         error.textContent = message;

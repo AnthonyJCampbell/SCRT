@@ -32,7 +32,8 @@
                     <legend>{{ __('Expires after') }}</legend>
                     <div class="grid grid-cols-6 rounded-lg border border-line bg-field p-0.75 md:flex">
                         @foreach (Lifetime::cases() as $lifetime)
-                            <label class="relative col-span-2 flex min-h-11 grow items-center justify-center rounded-[0.3125rem] px-2.5 text-[0.9375rem] whitespace-nowrap nth-[n+4]:col-span-3 has-checked:bg-yellow has-checked:font-semibold has-checked:text-black">
+                            {{-- With forced colours, such as in Windows high contrast, the outline replaces the yellow. --}}
+                            <label class="relative col-span-2 flex min-h-11 grow items-center justify-center rounded-[0.3125rem] px-2.5 text-[0.9375rem] whitespace-nowrap nth-[n+4]:col-span-3 has-checked:bg-yellow has-checked:font-semibold has-checked:text-black forced-colors:has-checked:outline-2 forced-colors:has-checked:-outline-offset-2">
                                 {{-- Invisible, but it covers the whole label and shows the focus. --}}
                                 <input
                                     type="radio"
