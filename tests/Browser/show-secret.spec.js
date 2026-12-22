@@ -448,6 +448,8 @@ test('2.8 cancels the request when the page is left while waiting, and starts an
     await showButton(page).click();
 
     await leave(page);
+    // Only then, because a request that gets through before it is cancelled uses up the view.
+    await expect.poll(() => cancelled).toEqual(['POST']);
     answer((route) => route.continue());
     await comeBack(page);
 
@@ -455,7 +457,6 @@ test('2.8 cancels the request when the page is left while waiting, and starts an
     await expect(showButton(page)).toBeVisible();
     await expect(secretText(page)).toBeHidden();
     expect(await page.content()).not.toContain('wisdit123');
-    expect(cancelled).toEqual(['POST']);
 });
 
 test('2.8 still shows the secret after leaving the page before looking', async ({ page }) => {
